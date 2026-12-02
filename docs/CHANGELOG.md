@@ -9,6 +9,14 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 ## [Unreleased]
 
 ### Added
+- **Student Dashboard Enterprise UI/UX Redesign & Real-Data Intelligence**:
+  - Enriched `GET /api/v1/student/overview` (`backend/app/services/student_profile_service.py`) with real composite `readiness` (weighted `skills_match_pct`, `profile_complete_pct`, `assessments_pct`, `eligibility_label`), dynamic `skill_gaps`, `learning.activities` + `progress_pct`, `assessment_summary` (`aptitude`, `coding`, `interview`, and `trend`), and real `notifications` from `AuditLog`/`SyncLog`.
+  - Enhanced `GET /api/v1/student/skills` (`backend/app/api/v1/student.py`) with `confidence_score`, `evidence_source`, `supporting_reference`, and `missing_or_insufficient_evidence`.
+  - Expanded `seed_stage3_catalog` (`backend/app/services/student_seed.py`) with 3 verified sample companies/jobs (`CloudScale Systems`, `FinPulse Technologies`, `DataPulse AI`) and 2 published campus drives.
+  - Redesigned `DashboardShell` (`frontend/components/shared/dashboard-shell.tsx`), `StudentShell` (`frontend/components/student/student-shell.tsx`), `ProgressRing` (`frontend/components/ui/progress-ring.tsx`), `StudentOverviewPage` (`frontend/app/student/page.tsx`), and `StudentSkillsPage` (`frontend/app/student/skills/page.tsx`) with icon navigation, global search, real notifications popover, circular SVG progress rings, skill-gap progress bars, and Recharts assessment trend chart.
+- **OnlineCompiler.io Judge0-Compatible Sandbox Support**:
+  - Updated `backend/app/services/assessment_service.py` to support Judge0-compatible endpoints including `https://api.onlinecompiler.io/api/judge0` (`?base64_encoded=false&wait=true`, `X-Auth-Token` + `Authorization` headers, `raise_for_status()`, and `stdout`/`stderr`/`time` output).
+  - Updated `backend/.env.example` with `JUDGE0_API_URL=https://api.onlinecompiler.io/api/judge0`.
 - **Prototype Demo Credentials & One-Click Dashboard Login**:
   - Added idempotent development seeding (`backend/app/services/demo_seed.py`) hooked into FastAPI startup (`backend/app/main.py` in `development` mode) creating 3 active accounts (`student.demo@techu.edu`, `college.demo@techu.edu`, `company.demo@cloudscale.io`, password `DemoPassword123!`) plus starter student profile/project/verified skill and Stage 3 catalog.
   - Added one-click demo login buttons for Student (`/student`), College / T&P (`/college`), and Company (`/company`) on `/login` (`frontend/app/(auth)/login/page.tsx`) and `/` (`frontend/app/page.tsx`, `frontend/components/shared/demo-login-button.tsx`).
@@ -45,6 +53,10 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 - **Developer Documentation** ([README.md](../README.md)): Added project overview, architecture summary, documentation index, and Stage 1+ setup/run commands for frontend and backend.
 
 ### Fixed
+- **GitHub Multi-Repo Sync & Automated Project Verification**:
+  - Fixed `UNIQUE constraint failed: student_skills.student_id, student_skills.skill_id` in `GitHubConnector.sync()` (`backend/app/integrations/connectors.py`) when multiple public repositories share the same primary language or topics, added topic extraction, and triggered initial sync automatically on OAuth callback.
+  - Added `GET /api/v1/integrations/accounts/{account_id}/records` (`backend/app/api/v1/integrations.py`) and updated `/student/integrations` (`frontend/app/student/integrations/page.tsx`) to display imported GitHub repositories and sync history automatically.
+  - Upgraded `evaluate_skill_verification` (`backend/app/services/student_profile_service.py`) to analyze matching synced GitHub repositories and detailed student projects when verifying submitted skill claims.
 - Fixed broken progress-tracking path reference in [docs/platform/stages.md](platform/stages.md) (`docs/stages.md` → `docs/platform/stages.md`).
 - Fixed broken cross-reference in [docs/student/skill-verification.md](student/skill-verification.md) (`student-profile.md` → `student-profle.md`, pending approval to rename file).
 - Fixed broken cross-reference in [docs/student/learning-and-assessments.md](student/learning-and-assessments.md) (`../platform` placement engine specification → `../college/placement-management.md`).

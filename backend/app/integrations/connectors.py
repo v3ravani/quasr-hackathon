@@ -268,6 +268,12 @@ class GitHubConnector(BasePlatformConnector):
         )
         db.commit()
         db.refresh(account)
+        try:
+            self.sync(db, account=account, settings=settings)
+            db.refresh(account)
+        except (AppException, httpx.HTTPError):
+            # OAuth succeeded; initial sync can be retried manually via /sync.
+            db.rollback()
         return account
 
     def sync(
@@ -344,6 +350,20 @@ class GitHubConnector(BasePlatformConnector):
             ) from exc
 
         imported_count = 0
+        existing_skill_ids = set(
+            db.scalars(
+                select(StudentSkill.skill_id).where(StudentSkill.student_id == account.student_id)
+            ).all()
+        )
+        existing_evidence_keys = {
+            (row[0], row[1])
+            for row in db.execute(
+                select(SkillEvidence.skill_id, SkillEvidence.source_reference).where(
+                    SkillEvidence.student_id == account.student_id
+                )
+            ).all()
+        }
+
         for repo in repos:
             if repo.get("private"):
                 continue
@@ -398,38 +418,47 @@ class GitHubConnector(BasePlatformConnector):
                         status="completed",
                     )
                 )
+                db.flush()
 
-            # Create 'observed' skill evidence for detected primary language (NOT auto-verified!)
-            lang = repo.get("language")
-            if lang:
-                norm_lang = lang.strip().lower()
-                skill = db.scalar(select(Skill).where(Skill.normalized_name == norm_lang))
-                if skill is not None:
-                    ss = db.scalar(
-                        select(StudentSkill).where(
-                            StudentSkill.student_id == account.student_id,
-                            StudentSkill.skill_id == skill.id,
+            # Create 'observed' skill evidence for detected language & topics (NOT auto-verified!)
+            candidate_terms = []
+            if repo.get("language"):
+                candidate_terms.append(str(repo["language"]))
+            for topic in repo.get("topics") or []:
+                candidate_terms.append(str(topic))
+
+            src_ref = repo_url or ext_id
+            for term in candidate_terms:
+                norm_term = term.strip().lower()
+                if not norm_term:
+                    continue
+                skill = db.scalar(select(Skill).where(Skill.normalized_name == norm_term))
+                if skill is None:
+                    continue
+                if skill.id not in existing_skill_ids:
+                    db.add(
+                        StudentSkill(
+                            student_id=account.student_id,
+                            skill_id=skill.id,
+                            status="claimed",
+                            source="github_import",
                         )
                     )
-                    if ss is None:
-                        db.add(
-                            StudentSkill(
-                                student_id=account.student_id,
-                                skill_id=skill.id,
-                                status="claimed",
-                                source="github_import",
-                            )
-                        )
+                    existing_skill_ids.add(skill.id)
+                if (skill.id, src_ref) not in existing_evidence_keys:
                     db.add(
                         SkillEvidence(
                             student_id=account.student_id,
                             skill_id=skill.id,
                             evidence_type="github",
-                            source_reference=repo_url or ext_id,
-                            evidence_description=f"Observed {lang} usage in public repository {repo.get('name')}.",
+                            source_reference=src_ref,
+                            evidence_description=(
+                                f"Observed {skill.name} in public GitHub repository {repo.get('name')}."
+                            ),
                             processing_state="observed",
                         )
                     )
+                    existing_evidence_keys.add((skill.id, src_ref))
 
         now = datetime.now(UTC)
         account.connection_status = "synced"

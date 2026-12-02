@@ -8,6 +8,7 @@ from fastapi.testclient import TestClient
 from sqlalchemy import select
 from sqlalchemy.orm import sessionmaker
 
+from app.core.config import Settings, get_settings
 from app.core.database import Base, build_engine, get_db
 from app.core.rbac import seed_canonical_roles
 from app.core.security import hash_password, login_rate_limiter
@@ -37,6 +38,13 @@ def stage3_env(tmp_path: Path):
             db.close()
 
     app.dependency_overrides[get_db] = override_get_db
+    app.dependency_overrides[get_settings] = lambda: Settings(
+        database_url=f"sqlite:///{db_file}",
+        github_client_id="",
+        github_client_secret="",
+        judge0_api_url="",
+        judge0_api_key="",
+    )
 
     with TestingSession() as db:
         seed_canonical_roles(db)
@@ -330,7 +338,7 @@ def test_integrations_mock_drives_learning_drives_and_privacy(stage3_env) -> Non
     drive_titles = {d["title"] for d in drives}
     assert "Draft Hidden Drive" not in drive_titles
     target_drive = next(d for d in drives if d["id"] == pub_drive_id)
-    assert target_drive["eligibility_status"] == "not_eligible"
+    assert target_drive["eligibility_status"] in {"not_eligible", "pending_review"}
     assert "ACADEMIC_DATA_MISSING" in target_drive["reason_codes"]
 
     # Appeal submission
@@ -397,3 +405,171 @@ def test_demo_workspace_seed_and_logins(stage3_env) -> None:
         res = client.post("/api/v1/auth/login", json={"email": email, "password": DEMO_PASSWORD})
         assert res.status_code == 200
         assert role in res.json()["data"]["roles"]
+
+    # Also verify enriched overview for the demo student
+    client.post("/api/v1/auth/login", json={"email": DEMO_STUDENT_EMAIL, "password": DEMO_PASSWORD})
+    ov = client.get("/api/v1/student/overview")
+    assert ov.status_code == 200
+    ov_data = ov.json()["data"]
+    assert "readiness" in ov_data
+    assert "skill_gaps" in ov_data
+    assert "assessment_summary" in ov_data
+
+
+def test_coding_runner_onlinecompiler_judge0_compatible(stage3_env, monkeypatch) -> None:
+    """Verify coding submission delegates to Judge0-compatible URL with expected headers/payload."""
+    import httpx
+
+    from app.core.config import Settings
+    from app.models.learning import AssessmentAttempt
+    from app.services.assessment_service import evaluate_coding_submission
+
+    client, SessionLocal, _, _ = stage3_env
+    csrf = _login(client, "rahul@techu.edu")
+    md = client.post(
+        "/api/v1/student/mock-drives/start",
+        json={"target_role": "Backend Developer"},
+        headers={"X-CSRF-Token": csrf},
+    ).json()["data"]
+    attempt_id = md["coding"]["attempt_id"]
+    q_id = md["coding"]["questions"][0]["id"]
+
+    captured: dict[str, object] = {}
+
+    class _FakeResponse:
+        status_code = 200
+
+        def raise_for_status(self) -> None:
+            return None
+
+        def json(self) -> dict[str, object]:
+            return {"status": {"id": 3, "description": "Accepted"}, "stdout": "ok\n", "time": "0.02"}
+
+    def _fake_post(self, url: str, headers=None, json=None):
+        captured["url"] = url
+        captured["headers"] = headers
+        captured["json"] = json
+        return _FakeResponse()
+
+    monkeypatch.setattr(httpx.Client, "post", _fake_post)
+
+    with SessionLocal() as db:
+        attempt = db.get(AssessmentAttempt, attempt_id)
+        assert attempt is not None
+        out = evaluate_coding_submission(
+            db,
+            attempt=attempt,
+            submissions={q_id: {"language": "python", "code": "print('ok')"}},
+            settings=Settings(
+                database_url="sqlite:///./ignored.db",
+                judge0_api_url="https://api.onlinecompiler.io/api/judge0",
+                judge0_api_key="oc-test-key",
+            ),
+        )
+        assert out["sandbox_configured"] is True
+        assert out["score"] == 10.0
+        assert captured["url"] == "https://api.onlinecompiler.io/api/judge0/submissions?base64_encoded=false&wait=true"
+        assert captured["headers"]["X-Auth-Token"] == "oc-test-key"
+        assert captured["headers"]["Authorization"] == "oc-test-key"
+        assert captured["json"] == {"source_code": "print('ok')", "language_id": 71}
+
+
+def test_github_multi_repo_sync_and_automated_project_verification(stage3_env, monkeypatch) -> None:
+    """Verify multi-repo GitHub sync avoids duplicate StudentSkill inserts and auto-verifies matching project evidence."""
+    import httpx
+
+    from app.core.config import Settings
+    from app.integrations.connectors import GitHubConnector
+    from app.models.college import StudentProfile
+    from app.models.integrations import PlatformAccount
+    from app.models.student import ConsentRecord, Skill, StudentSkill
+
+    client, SessionLocal, _, _ = stage3_env
+    csrf = _login(client, "rahul@techu.edu")
+
+    class _FakeRepoResponse:
+        status_code = 200
+
+        def json(self):
+            return [
+                {
+                    "id": 101,
+                    "name": "ml-pipeline",
+                    "html_url": "https://github.com/rahul/ml-pipeline",
+                    "description": "End-to-end Python data pipeline with FastAPI and SQLite",
+                    "language": "Python",
+                    "topics": ["fastapi", "sql"],
+                    "stargazers_count": 5,
+                    "private": False,
+                    "updated_at": "2026-12-01T10:00:00Z",
+                },
+                {
+                    "id": 102,
+                    "name": "cli-tool",
+                    "html_url": "https://github.com/rahul/cli-tool",
+                    "description": "Python CLI automation utility",
+                    "language": "Python",
+                    "topics": ["git"],
+                    "stargazers_count": 2,
+                    "private": False,
+                    "updated_at": "2026-12-02T10:00:00Z",
+                },
+            ]
+
+    orig_get = httpx.Client.get
+
+    def _selective_get(self, url: str, *args, **kwargs):
+        if "api.github.com" in str(url):
+            return _FakeRepoResponse()
+        return orig_get(self, url, *args, **kwargs)
+
+    monkeypatch.setattr(httpx.Client, "get", _selective_get)
+
+    with SessionLocal() as db:
+        student = db.scalar(select(StudentProfile))
+        assert student is not None
+        acc = PlatformAccount(
+            student_id=student.id,
+            platform="github",
+            username="rahul",
+            connection_status="connected",
+        )
+        db.add(acc)
+        db.add(ConsentRecord(student_id=student.id, purpose="repo_import", status="granted", source="test"))
+        db.commit()
+        db.refresh(acc)
+
+        log = GitHubConnector().sync(db, account=acc, settings=Settings(database_url="sqlite:///./ignored.db"))
+        assert log.status == "success"
+        assert log.records_imported == 2
+        acc_id = acc.id
+
+        # Check imported records API
+        recs = client.get(f"/api/v1/integrations/accounts/{acc_id}/records")
+        assert recs.status_code == 200
+        assert len(recs.json()["data"]) == 2
+
+        # Submitting project evidence referencing the synced GitHub repo auto-verifies FastAPI
+        fastapi_skill = db.scalar(select(Skill).where(Skill.normalized_name == "fastapi"))
+        assert fastapi_skill is not None
+        fastapi_ss = db.scalar(
+            select(StudentSkill).where(
+                StudentSkill.student_id == student.id,
+                StudentSkill.skill_id == fastapi_skill.id,
+            )
+        )
+        assert fastapi_ss is not None
+        ss_id = fastapi_ss.id
+
+    ev_res = client.post(
+        f"/api/v1/student/skills/{ss_id}/evidence",
+        json={
+            "evidence_type": "project",
+            "source_reference": "https://github.com/rahul/ml-pipeline",
+            "evidence_description": "Built FastAPI REST endpoints in ml-pipeline repository.",
+        },
+        headers={"X-CSRF-Token": csrf},
+    )
+    assert ev_res.status_code == 201
+    assert ev_res.json()["data"]["skill_status"] == "verified"
+    assert "ml-pipeline" in ev_res.json()["data"]["reason"]

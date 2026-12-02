@@ -145,6 +145,7 @@ export default function StudentSkillsPage() {
                         <tr>
                           <th className="px-3 py-2 font-medium">Skill</th>
                           <th className="px-3 py-2 font-medium">Status</th>
+                          <th className="px-3 py-2 font-medium">Confidence</th>
                           <th className="px-3 py-2 font-medium">Evidence</th>
                           <th className="px-3 py-2 font-medium">Action</th>
                         </tr>
@@ -168,6 +169,11 @@ export default function StudentSkillsPage() {
                               >
                                 {String(s.status)}
                               </Badge>
+                            </td>
+                            <td className="px-3 py-2.5 tabular-nums text-ink-secondary">
+                              {s.confidence_score !== undefined
+                                ? `${Math.round(Number(s.confidence_score) * 100)}%`
+                                : "—"}
                             </td>
                             <td className="px-3 py-2.5 tabular-nums">{String(s.evidence_count)} item(s)</td>
                             <td className="px-3 py-2.5">

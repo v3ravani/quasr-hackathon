@@ -97,6 +97,8 @@ export const studentApi = {
     }),
   getSyncHistory: (accountId: string) =>
     apiFetch<Array<Record<string, unknown>>>(`/integrations/accounts/${accountId}/status`),
+  getImportedRecords: (accountId: string) =>
+    apiFetch<Array<Record<string, unknown>>>(`/integrations/accounts/${accountId}/records`),
   disconnectAccount: (accountId: string) =>
     apiFetch<Record<string, unknown>>(`/integrations/accounts/${accountId}`, {
       method: "DELETE",

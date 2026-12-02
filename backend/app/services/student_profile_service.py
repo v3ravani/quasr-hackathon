@@ -8,10 +8,12 @@ from sqlalchemy import select
 from sqlalchemy.orm import Session, joinedload
 
 from app.core.exceptions import AppException
+from app.models.audit import AuditLog
 from app.models.college import College, Department, StudentProfile
-from app.models.integrations import PlatformAccount
-from app.models.learning import AssessmentAttempt, LearningActivity, LearningPath
-from app.models.placement import PlacementDrive
+from app.models.company import Company
+from app.models.integrations import ImportedRecord, PlatformAccount, SyncLog
+from app.models.learning import Assessment, AssessmentAttempt, LearningActivity, LearningPath
+from app.models.placement import JobOpening, JobSkill, PlacementDrive
 from app.models.student import (
     AcademicRecord,
     Achievement,
@@ -114,6 +116,61 @@ def evaluate_skill_verification(
     has_strong = any(e.evidence_type in strong_types for e in evidences)
     distinct_sources = {e.source_reference for e in evidences}
 
+    # Automated project & GitHub repository metadata analysis
+    skill_obj = db.get(Skill, student_skill.skill_id)
+    skill_norm = skill_obj.normalized_name.lower() if skill_obj else ""
+    student_projects = list(
+        db.scalars(select(Project).where(Project.student_id == student.id)).all()
+    )
+    github_repos = list(
+        db.scalars(
+            select(ImportedRecord).where(
+                ImportedRecord.student_id == student.id,
+                ImportedRecord.record_type == "repository",
+            )
+        ).all()
+    )
+
+    analyzed_project_match: str | None = None
+    for ev in evidences:
+        if ev.evidence_type not in {"project", "github"}:
+            continue
+        ref = ev.source_reference.strip().lower()
+        desc_ok = len((ev.evidence_description or "").strip()) >= 15
+        for repo in github_repos:
+            rdata = repo.data or {}
+            repo_url = str(rdata.get("html_url") or "").lower()
+            repo_name = str(rdata.get("name") or "").lower()
+            repo_lang = str(rdata.get("language") or "").lower()
+            repo_topics = [str(t).lower() for t in (rdata.get("topics") or [])]
+            repo_desc = str(rdata.get("description") or "")
+            if (ref in repo_url or ref == repo_name or ev.source_reference == repo.external_record_id) and (
+                skill_norm in repo_lang
+                or any(skill_norm in t for t in repo_topics)
+                or skill_norm in repo_desc.lower()
+            ) and (len(repo_desc.strip()) >= 10 or desc_ok):
+                analyzed_project_match = (
+                    f"Verified via automated analysis of GitHub repository '{rdata.get('name')}' "
+                    f"(language: {rdata.get('language') or 'multi'}, stars: {rdata.get('stargazers_count', 0)})."
+                )
+                break
+        if analyzed_project_match:
+            break
+        for proj in student_projects:
+            p_url = (proj.repository_url or "").lower()
+            p_title = proj.title.lower()
+            p_techs = [t.lower() for t in (proj.technologies or [])]
+            if (ref == p_title or (p_url and ref in p_url)) and (
+                any(skill_norm in t for t in p_techs) or skill_norm in proj.description.lower()
+            ) and len(proj.description.strip()) >= 15 and desc_ok:
+                analyzed_project_match = (
+                    f"Verified via automated analysis of project '{proj.title}' "
+                    f"(stack: {', '.join(proj.technologies or [])})."
+                )
+                break
+        if analyzed_project_match:
+            break
+
     if force_manual_review:
         rec = VerificationRecord(
             student_skill_id=student_skill.id,
@@ -129,7 +186,7 @@ def evaluate_skill_verification(
         db.commit()
         return rec
 
-    if has_strong or len(distinct_sources) >= 2:
+    if has_strong or len(distinct_sources) >= 2 or analyzed_project_match is not None:
         for e in evidences:
             e.processing_state = "evaluated"
         student_skill.status = "verified"
@@ -140,7 +197,8 @@ def evaluate_skill_verification(
             verification_method="automated",
             rule_version="v1.0",
             review_status="auto_applied",
-            reason=(
+            reason=analyzed_project_match
+            or (
                 f"Verified via {len(evidences)} evidence item(s) across "
                 f"{len(distinct_sources)} distinct source(s)."
             ),
@@ -533,6 +591,156 @@ def get_student_overview(
         ).all()
     )
 
+    from app.services.assessment_service import (
+        compute_company_skill_matches,
+        evaluate_drive_eligibility,
+    )
+
+    matches = compute_company_skill_matches(db, student=student)
+    top_matches = matches[:3]
+    skills_match_pct = (
+        round(sum(float(m["match_score"]) for m in top_matches) / len(top_matches), 1)
+        if top_matches
+        else 0.0
+    )
+
+    eligible_drives_count = 0
+    for drv in drives:
+        elig = evaluate_drive_eligibility(db, student=student, drive=drv)
+        if elig["eligibility_status"] == "eligible":
+            eligible_drives_count += 1
+
+    # Aggregate real skill gaps across published verified company jobs
+    student_skill_status = {s.skill.normalized_name: s.status for s in skills if s.skill}
+    published_jobs = list(
+        db.scalars(
+            select(JobOpening)
+            .join(Company, Company.id == JobOpening.company_id)
+            .where(JobOpening.status == "published", Company.verification_status == "verified")
+        ).all()
+    )
+    skill_by_id = {s.id: s for s in db.scalars(select(Skill)).all()}
+    gap_map: dict[str, dict[str, Any]] = {}
+    for job in published_jobs:
+        job_skills = list(
+            db.scalars(select(JobSkill).where(JobSkill.job_id == job.id)).all()
+        )
+        for js in job_skills:
+            sk = skill_by_id.get(js.skill_id)
+            if not sk:
+                continue
+            norm = sk.normalized_name
+            st_status = student_skill_status.get(norm)
+            if st_status == "verified":
+                continue
+            entry = gap_map.setdefault(
+                norm,
+                {
+                    "skill_name": sk.name,
+                    "is_mandatory": js.requirement_type == "mandatory",
+                    "status": st_status or "missing",
+                    "required_by_count": 0,
+                },
+            )
+            entry["required_by_count"] += 1
+            if js.requirement_type == "mandatory":
+                entry["is_mandatory"] = True
+
+    skill_gaps = sorted(
+        gap_map.values(),
+        key=lambda g: (0 if g["is_mandatory"] else 1, -int(g["required_by_count"])),
+    )[:4]
+    formatted_gaps = [
+        {
+            "skill_name": g["skill_name"],
+            "priority": "Critical" if g["is_mandatory"] and g["status"] == "missing" else "Improve",
+            "coverage_pct": 45 if g["status"] == "claimed" else 15,
+            "required_by_count": g["required_by_count"],
+        }
+        for g in skill_gaps
+    ]
+
+    # Assessment summary per round + chronological trend
+    assessment_map = {
+        a.id: a for a in db.scalars(select(Assessment)).all()
+    }
+    latest_by_type: dict[str, dict[str, Any]] = {}
+    trend: list[dict[str, Any]] = []
+    for att in reversed(attempts):
+        ass = assessment_map.get(att.assessment_id)
+        if not ass or not ass.total_marks:
+            continue
+        score = float(att.score or 0.0)
+        total = float(ass.total_marks)
+        att_pct = round((score / total) * 100.0, 1) if total > 0 else 0.0
+        latest_by_type[ass.assessment_type] = {
+            "score": score,
+            "max_marks": total,
+            "pct": att_pct,
+        }
+        trend.append(
+            {
+                "label": att.submitted_at.strftime("%b %d") if att.submitted_at else ass.assessment_type,
+                "pct": att_pct,
+                "round_type": ass.assessment_type,
+            }
+        )
+
+    evaluated_pcts = [v["pct"] for v in latest_by_type.values()]
+    assessments_pct = round(sum(evaluated_pcts) / len(evaluated_pcts), 1) if evaluated_pcts else 0.0
+
+    profile_complete_pct = float(completeness["percentage"])
+    overall_readiness = round(
+        0.35 * skills_match_pct
+        + 0.25 * profile_complete_pct
+        + 0.25 * assessments_pct
+        + 0.15 * (100.0 if eligible_drives_count > 0 else 0.0),
+        1,
+    )
+    eligibility_label = (
+        "Yes" if eligible_drives_count > 0 else ("Pending" if len(drives) > 0 else "None")
+    )
+
+    # Recent notifications from AuditLog + SyncLog
+    audit_events = list(
+        db.scalars(
+            select(AuditLog)
+            .where(AuditLog.actor_id == student.user_id)
+            .order_by(AuditLog.timestamp.desc())
+            .limit(5)
+        ).all()
+    )
+    notifications = [
+        {
+            "id": ev.id,
+            "title": ev.action.replace("_", " ").title(),
+            "detail": f"{ev.entity_type} ({ev.outcome})",
+            "timestamp": ev.timestamp.isoformat() if ev.timestamp else None,
+            "category": "audit",
+        }
+        for ev in audit_events
+    ]
+    if github_acc is not None:
+        sync_logs = list(
+            db.scalars(
+                select(SyncLog)
+                .where(SyncLog.platform_account_id == github_acc.id)
+                .order_by(SyncLog.started_at.desc())
+                .limit(2)
+            ).all()
+        )
+        for sl in sync_logs:
+            notifications.append(
+                {
+                    "id": sl.id,
+                    "title": f"GitHub Sync ({sl.status})",
+                    "detail": f"{sl.records_imported} record(s) processed",
+                    "timestamp": sl.started_at.isoformat() if sl.started_at else None,
+                    "category": "integration",
+                }
+            )
+    notifications.sort(key=lambda n: n["timestamp"] or "", reverse=True)
+
     return {
         "student": {
             "id": student.id,
@@ -551,19 +759,49 @@ def get_student_overview(
             "claimed_skills": claimed_count,
             "expired_skills": expired_count,
             "published_drives": len(drives),
+            "eligible_drives": eligible_drives_count,
         },
         "github": {
             "connected": github_acc is not None and github_acc.connection_status != "disconnected",
             "username": github_acc.username if github_acc else None,
             "status": github_acc.connection_status if github_acc else "disconnected",
-            "last_synced_at": github_acc.last_synced_at if github_acc else None,
+            "last_synced_at": github_acc.last_synced_at.isoformat()
+            if github_acc and github_acc.last_synced_at
+            else None,
         },
+        "readiness": {
+            "overall_score": overall_readiness,
+            "skills_match_pct": skills_match_pct,
+            "profile_complete_pct": profile_complete_pct,
+            "assessments_pct": assessments_pct,
+            "eligibility_label": eligibility_label,
+        },
+        "skill_gaps": formatted_gaps,
         "learning": {
             "has_active_path": active_path is not None,
             "target_role": active_path.target_role if active_path else None,
             "completed_activities": completed_acts,
             "total_activities": len(activities),
+            "progress_pct": round((completed_acts / len(activities)) * 100.0, 1)
+            if activities
+            else 0.0,
+            "activities": [
+                {
+                    "id": a.id,
+                    "title": a.title,
+                    "status": a.status,
+                    "activity_type": a.activity_type,
+                }
+                for a in activities[:4]
+            ],
         },
+        "assessment_summary": {
+            "aptitude": latest_by_type.get("aptitude"),
+            "coding": latest_by_type.get("coding"),
+            "interview": latest_by_type.get("interview"),
+            "trend": trend[-8:],
+        },
+        "notifications": notifications[:6],
         "recent_attempts_count": len(attempts),
     }
 

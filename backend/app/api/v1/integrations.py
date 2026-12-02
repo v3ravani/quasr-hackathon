@@ -17,7 +17,7 @@ from app.integrations.connectors import (
     GitHubConnector,
     get_connector,
 )
-from app.models.integrations import PlatformAccount, SyncLog
+from app.models.integrations import ImportedRecord, PlatformAccount, SyncLog
 from app.models.student import ConsentRecord
 from app.repositories.tenant_repository import get_own_student_profile
 from app.schemas.common import SuccessResponse
@@ -225,6 +225,41 @@ def get_account_sync_status(
                 "completed_at": lg.completed_at,
             }
             for lg in logs
+        ],
+    )
+
+
+@router.get("/accounts/{account_id}/records", response_model=SuccessResponse[list[dict[str, object]]])
+def get_account_imported_records(
+    account_id: str,
+    ctx: Annotated[AuthenticatedContext, Depends(require_permissions("student:profile:read"))],
+    db: Annotated[Session, Depends(get_db)],
+) -> SuccessResponse[list[dict[str, object]]]:
+    """Return imported repositories or profile records for a connected account."""
+    student = get_own_student_profile(db, ctx)
+    account = require_owned_record(
+        db.scalar(select(PlatformAccount).where(PlatformAccount.id == account_id)),
+        student.id,
+        "Platform account",
+    )
+    records = list(
+        db.scalars(
+            select(ImportedRecord)
+            .where(ImportedRecord.platform_account_id == account.id)
+            .order_by(ImportedRecord.imported_at.desc())
+        ).all()
+    )
+    return SuccessResponse(
+        message="Imported records retrieved",
+        data=[
+            {
+                "id": rec.id,
+                "record_type": rec.record_type,
+                "external_record_id": rec.external_record_id,
+                "data": rec.data,
+                "imported_at": rec.imported_at,
+            }
+            for rec in records
         ],
     )
 

@@ -214,25 +214,43 @@ def seed_stage3_catalog(db: Session) -> None:
             )
 
     # Seed verified sample target companies + jobs if none exist
-    if db.scalar(select(Company)) is None:
-        c1 = Company(
-            name="CloudScale Systems",
-            industry="Cloud & SaaS",
-            website="https://cloudscale.example.com",
-            description="Verified campus hiring partner for backend and platform engineering roles.",
-            headquarters="Bengaluru",
-            verification_status="verified",
-        )
-        c2 = Company(
-            name="FinPulse Technologies",
-            industry="FinTech",
-            website="https://finpulse.example.com",
-            description="Verified campus partner building payment and data analytics systems.",
-            headquarters="Pune",
-            verification_status="verified",
-        )
-        db.add_all([c1, c2])
-        db.flush()
+    if db.scalar(select(JobOpening)) is None:
+        c1 = db.scalar(select(Company).where(Company.name == "CloudScale Systems"))
+        if c1 is None:
+            c1 = Company(
+                name="CloudScale Systems",
+                industry="Cloud & SaaS",
+                website="https://cloudscale.example.com",
+                description="Verified campus hiring partner for backend and platform engineering roles.",
+                headquarters="Bengaluru",
+                verification_status="verified",
+            )
+            db.add(c1)
+            db.flush()
+        c2 = db.scalar(select(Company).where(Company.name == "FinPulse Technologies"))
+        if c2 is None:
+            c2 = Company(
+                name="FinPulse Technologies",
+                industry="FinTech",
+                website="https://finpulse.example.com",
+                description="Verified campus partner building payment and data analytics systems.",
+                headquarters="Pune",
+                verification_status="verified",
+            )
+            db.add(c2)
+            db.flush()
+        c3 = db.scalar(select(Company).where(Company.name == "DataPulse AI"))
+        if c3 is None:
+            c3 = Company(
+                name="DataPulse AI",
+                industry="AI & Analytics",
+                website="https://datapulse.example.com",
+                description="Verified campus hiring partner for applied data and ML engineering roles.",
+                headquarters="Hyderabad",
+                verification_status="verified",
+            )
+            db.add(c3)
+            db.flush()
 
         j1 = JobOpening(
             company_id=c1.id,
@@ -256,16 +274,30 @@ def seed_stage3_catalog(db: Session) -> None:
             graduation_year=2027,
             status="published",
         )
-        db.add_all([j1, j2])
+        j3 = JobOpening(
+            company_id=c3.id,
+            title="Data & Platform Engineer",
+            description="Design SQL pipelines, Python data services, and distributed system workflows.",
+            employment_type="full_time",
+            location="Hyderabad (Hybrid)",
+            salary_min=9.0,
+            salary_max=14.0,
+            graduation_year=2027,
+            status="published",
+        )
+        db.add_all([j1, j2, j3])
         db.flush()
 
         for norm, req_type in [("python", "mandatory"), ("sql", "mandatory"), ("fastapi", "mandatory"), ("docker", "preferred"), ("git", "preferred")]:
             db.add(JobSkill(job_id=j1.id, skill_id=skill_map[norm].id, requirement_type=req_type))
         for norm, req_type in [("typescript", "mandatory"), ("react", "mandatory"), ("sql", "mandatory"), ("python", "preferred")]:
             db.add(JobSkill(job_id=j2.id, skill_id=skill_map[norm].id, requirement_type=req_type))
+        for norm, req_type in [("python", "mandatory"), ("sql", "mandatory"), ("system design", "mandatory"), ("data structures & algorithms", "preferred")]:
+            db.add(JobSkill(job_id=j3.id, skill_id=skill_map[norm].id, requirement_type=req_type))
 
         db.add(JobEligibility(job_id=j1.id, rule_type="cgpa", operator=">=", expected_value={"min_cgpa": 7.0}))
         db.add(JobEligibility(job_id=j2.id, rule_type="cgpa", operator=">=", expected_value={"min_cgpa": 6.5}))
+        db.add(JobEligibility(job_id=j3.id, rule_type="cgpa", operator=">=", expected_value={"min_cgpa": 7.5}))
 
         # Attach published sample placement drives to any existing active college
         college = db.scalar(select(College))
@@ -282,7 +314,18 @@ def seed_stage3_catalog(db: Session) -> None:
                 drive_date=datetime.now(UTC) + timedelta(days=21),
                 status="published",
             )
-            db.add(d1)
+            d2 = PlacementDrive(
+                college_id=college.id,
+                company_id=c2.id,
+                job_id=j2.id,
+                title="FinPulse Technologies — Full-Stack Campus Drive",
+                description="Campus placement drive for 2027 batch Full-Stack Engineer openings.",
+                application_open_at=datetime.now(UTC) - timedelta(days=1),
+                application_deadline=datetime.now(UTC) + timedelta(days=18),
+                drive_date=datetime.now(UTC) + timedelta(days=25),
+                status="published",
+            )
+            db.add_all([d1, d2])
             db.flush()
             db.add(
                 DriveEligibilityRule(
@@ -293,6 +336,19 @@ def seed_stage3_catalog(db: Session) -> None:
                         "max_active_backlogs": 0,
                         "allowed_department_ids": [dept.id] if dept else [],
                         "required_verified_skills": ["python", "sql"],
+                    },
+                    change_summary="Initial v1.0 TPO eligibility rules",
+                )
+            )
+            db.add(
+                DriveEligibilityRule(
+                    drive_id=d2.id,
+                    rule_version=1,
+                    criteria={
+                        "min_cgpa": 6.5,
+                        "max_active_backlogs": 0,
+                        "allowed_department_ids": [dept.id] if dept else [],
+                        "required_verified_skills": ["typescript", "react"],
                     },
                     change_summary="Initial v1.0 TPO eligibility rules",
                 )

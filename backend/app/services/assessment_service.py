@@ -315,24 +315,37 @@ def evaluate_coding_submission(
                     "Code was saved safely without executing inside FastAPI."
                 ),
             }
+        elif not code.strip():
+            eval_info = {
+                "execution_status": "not_submitted",
+                "message": "No source code submitted for this problem.",
+            }
         else:
-            # Isolated Judge0 execution path (language_id 71 = Python 3)
+            # Isolated Judge0-compatible execution path (works with Judge0 CE & OnlineCompiler.io)
             lang_id = {"python": 71, "javascript": 63, "java": 62, "cpp": 54}.get(lang, 71)
             headers = {"Content-Type": "application/json"}
             if settings.judge0_api_key:
                 headers["X-Auth-Token"] = settings.judge0_api_key
+                headers["Authorization"] = settings.judge0_api_key
             try:
                 with httpx.Client(timeout=15.0) as client:
                     res = client.post(
-                        f"{settings.judge0_api_url.rstrip('/')}/submissions?wait=true",
+                        f"{settings.judge0_api_url.rstrip('/')}/submissions?base64_encoded=false&wait=true",
                         headers=headers,
                         json={"source_code": code, "language_id": lang_id},
                     )
+                    res.raise_for_status()
                     j_data = res.json()
                     status_id = (j_data.get("status") or {}).get("id")
                     passed = status_id == 3  # Accepted
                     awarded = q.marks if passed else 0.0
-                    eval_info = {"execution_status": "executed", "judge0_status": j_data.get("status")}
+                    eval_info = {
+                        "execution_status": "executed",
+                        "judge0_status": j_data.get("status"),
+                        "stdout": j_data.get("stdout"),
+                        "stderr": j_data.get("stderr") or j_data.get("compile_output"),
+                        "time": j_data.get("time"),
+                    }
             except httpx.HTTPError as exc:
                 eval_info = {"execution_status": "runner_error", "error": str(exc)}
 

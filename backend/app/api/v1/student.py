@@ -274,19 +274,37 @@ def list_skills(
     )
     result = []
     for ss in rows:
-        ev_count = len(
+        evidences = list(
             db.scalars(
-                select(SkillEvidence).where(
+                select(SkillEvidence)
+                .where(
                     SkillEvidence.student_id == student.id,
                     SkillEvidence.skill_id == ss.skill_id,
                 )
+                .order_by(SkillEvidence.submitted_at.desc())
             ).all()
         )
+        ev_count = len(evidences)
         latest_ver = db.scalar(
             select(VerificationRecord)
             .where(VerificationRecord.student_skill_id == ss.id)
             .order_by(VerificationRecord.verified_at.desc())
         )
+        strong_types = {"assessment", "certificate", "mentor_attestation", "lab"}
+        has_strong = any(e.evidence_type in strong_types for e in evidences)
+        distinct_sources = {e.source_reference for e in evidences}
+        if ss.status == "verified":
+            confidence = 0.95 if has_strong and len(distinct_sources) >= 2 else 0.85
+            missing: list[str] = []
+        elif ev_count > 0:
+            confidence = 0.45
+            missing = [
+                "Requires an assessment, certificate, mentor attestation, or a second independent evidence source."
+            ]
+        else:
+            confidence = 0.1
+            missing = ["No supporting repository, project, certificate, or assessment linked yet."]
+
         result.append(
             {
                 "id": ss.id,
@@ -297,6 +315,10 @@ def list_skills(
                 "proficiency": ss.proficiency,
                 "source": ss.source,
                 "evidence_count": ev_count,
+                "evidence_source": evidences[0].evidence_type if evidences else None,
+                "supporting_reference": evidences[0].source_reference if evidences else None,
+                "confidence_score": confidence,
+                "missing_or_insufficient_evidence": missing,
                 "verification_method": latest_ver.verification_method if latest_ver else None,
                 "verified_at": latest_ver.verified_at if latest_ver else None,
                 "expires_at": latest_ver.expires_at if latest_ver else None,
