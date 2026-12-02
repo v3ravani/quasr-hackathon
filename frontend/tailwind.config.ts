@@ -8,15 +8,19 @@ const config: Config = {
   theme: {
     extend: {
       colors: {
-        background: "#F8F9FA",
-        surface: "#FFFFFF",
-        ink: "#18181B",
-        muted: "#64748B",
-        border: "#E4E4E7",
+        background: "var(--bg-canvas)",
+        surface: "var(--bg-surface)",
+        subtle: "var(--bg-subtle)",
+        ink: {
+          DEFAULT: "var(--text-primary)",
+          secondary: "var(--text-secondary)",
+        },
+        muted: "var(--text-muted)",
+        border: "var(--border-default)",
         accent: {
-          DEFAULT: "#2563EB",
-          hover: "#1D4ED8",
-          soft: "#EFF6FF",
+          DEFAULT: "var(--accent-primary)",
+          hover: "var(--accent-hover)",
+          soft: "var(--accent-soft)",
         },
       },
     },

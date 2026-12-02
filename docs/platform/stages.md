@@ -25,7 +25,7 @@ Each stage must be completed, tested, and reviewed before moving to the next.
 - Use real data and functional workflows.
 - Do not use mock data as a substitute for implemented features.
 - Integrate AI only after the underlying data and business logic work.
-- Maintain a clean, light, professional UI.
+- Maintain a clean, light, professional UI following `docs/design/DESIGN_SYSTEM_GUIDELINES.md`.
 - Do not introduce features outside the documented scope without approval.
 - Update implementation status after every stage.
 

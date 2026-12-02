@@ -44,6 +44,14 @@ class Settings(BaseSettings):
     login_rate_limit_attempts: int = 10
     login_rate_limit_window_seconds: int = 60
 
+    # External integrations (Stage 3+ / Stage 7+)
+    github_client_id: str = ""
+    github_client_secret: str = ""
+    github_redirect_uri: str = "http://localhost:8000/api/v1/integrations/github/callback"
+    judge0_api_url: str = ""
+    judge0_api_key: str = ""
+    upload_dir: str = "./uploads"
+
     gemini_api_key: str = ""
     frontend_url: str = "http://localhost:3000"
     backend_url: str = "http://localhost:8000"

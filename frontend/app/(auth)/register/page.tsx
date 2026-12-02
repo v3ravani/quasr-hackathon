@@ -3,8 +3,9 @@
 import * as React from "react";
 import Link from "next/link";
 import { Button } from "@/components/ui/button";
-import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
-import { ErrorState } from "@/components/shared/status-states";
+import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
+import { Input, Select } from "@/components/ui/input";
+import { ErrorState, SuccessBanner } from "@/components/shared/status-states";
 import { ApiClientError, registerUser } from "@/services/api-client";
 
 export default function RegisterPage() {
@@ -42,81 +43,90 @@ export default function RegisterPage() {
   };
 
   return (
-    <div className="flex min-h-screen items-center justify-center bg-background p-6">
+    <div className="flex min-h-screen flex-col items-center justify-center bg-background p-4 sm:p-6">
+      <div className="mb-6 flex items-center gap-2.5">
+        <span className="flex h-8 w-8 items-center justify-center rounded-md bg-accent text-sm font-semibold text-white">
+          P
+        </span>
+        <span className="text-base font-semibold tracking-tight text-ink">
+          Agentic Placement Intelligence
+        </span>
+      </div>
+
       <Card className="w-full max-w-md">
         <CardHeader>
           <CardTitle>Create Account</CardTitle>
+          <CardDescription>
+            Register an account. Organization roles require verified membership or invitation.
+          </CardDescription>
         </CardHeader>
         <CardContent className="space-y-4">
           {error ? <ErrorState title="Registration failed" message={error} /> : null}
           {successMessage ? (
-            <div className="rounded-md border border-emerald-200 bg-emerald-50 px-4 py-3 text-sm text-emerald-900">
-              {successMessage}
-            </div>
+            <SuccessBanner title="Account Created" message={successMessage} />
           ) : null}
 
           <form onSubmit={handleSubmit} className="space-y-4">
             <div className="space-y-1.5">
-              <label htmlFor="fullName" className="block text-sm font-medium text-ink">
+              <label htmlFor="fullName" className="block text-xs font-medium text-ink">
                 Full name
               </label>
-              <input
+              <Input
                 id="fullName"
                 type="text"
                 required
                 minLength={2}
+                placeholder="Aarav Sharma"
                 value={fullName}
                 onChange={(e) => setFullName(e.target.value)}
-                className="h-9 w-full rounded-md border border-border bg-surface px-3 text-sm text-ink focus:border-accent focus:outline-none"
               />
             </div>
 
             <div className="space-y-1.5">
-              <label htmlFor="email" className="block text-sm font-medium text-ink">
+              <label htmlFor="email" className="block text-xs font-medium text-ink">
                 Email address
               </label>
-              <input
+              <Input
                 id="email"
                 type="email"
                 required
                 autoComplete="email"
+                placeholder="name@institution.edu"
                 value={email}
                 onChange={(e) => setEmail(e.target.value)}
-                className="h-9 w-full rounded-md border border-border bg-surface px-3 text-sm text-ink focus:border-accent focus:outline-none"
               />
             </div>
 
             <div className="space-y-1.5">
-              <label htmlFor="accountType" className="block text-sm font-medium text-ink">
+              <label htmlFor="accountType" className="block text-xs font-medium text-ink">
                 Account type
               </label>
-              <select
+              <Select
                 id="accountType"
                 value={accountType}
                 onChange={(e) =>
                   setAccountType(e.target.value as "student" | "college" | "company")
                 }
-                className="h-9 w-full rounded-md border border-border bg-surface px-3 text-sm text-ink focus:border-accent focus:outline-none"
               >
                 <option value="student">Student</option>
                 <option value="college">College Staff</option>
                 <option value="company">Company Recruiter</option>
-              </select>
+              </Select>
             </div>
 
             <div className="space-y-1.5">
-              <label htmlFor="password" className="block text-sm font-medium text-ink">
+              <label htmlFor="password" className="block text-xs font-medium text-ink">
                 Password (min 8 characters)
               </label>
-              <input
+              <Input
                 id="password"
                 type="password"
                 required
                 minLength={8}
                 autoComplete="new-password"
+                placeholder="Minimum 8 characters"
                 value={password}
                 onChange={(e) => setPassword(e.target.value)}
-                className="h-9 w-full rounded-md border border-border bg-surface px-3 text-sm text-ink focus:border-accent focus:outline-none"
               />
             </div>
 
@@ -125,11 +135,11 @@ export default function RegisterPage() {
             </Button>
           </form>
 
-          <div className="flex items-center justify-between pt-2 text-sm">
-            <Link href="/" className="text-accent hover:underline">
+          <div className="flex items-center justify-between border-t border-border pt-3 text-xs">
+            <Link href="/" className="font-medium text-ink-secondary hover:text-ink">
               Back to Home
             </Link>
-            <Link href="/login" className="text-accent hover:underline">
+            <Link href="/login" className="font-medium text-accent hover:underline">
               Sign In
             </Link>
           </div>

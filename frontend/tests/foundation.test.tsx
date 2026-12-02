@@ -1,7 +1,10 @@
 import { describe, expect, it, vi } from "vitest";
 import { render, screen } from "@testing-library/react";
-import { EmptyState, ErrorState, LoadingState } from "@/components/shared/status-states";
+import { EmptyState, ErrorState, LoadingState, SuccessBanner } from "@/components/shared/status-states";
 import { DashboardShell } from "@/components/shared/dashboard-shell";
+import { MetricSummaryCard, PageHeader } from "@/components/shared/page-header";
+import { Badge } from "@/components/ui/badge";
+import { Input } from "@/components/ui/input";
 import { ApiClientError, apiFetch } from "@/services/api-client";
 
 vi.mock("next/navigation", () => ({
@@ -31,18 +34,28 @@ vi.mock("@/context/auth-context", () => ({
 }));
 
 describe("Stage 1 UI Foundation", () => {
-  it("renders LoadingState, EmptyState, and ErrorState", () => {
+  it("renders LoadingState, EmptyState, ErrorState, SuccessBanner, Badge, Input, and PageHeader", () => {
     render(
       <div>
+        <PageHeader breadcrumb="Dashboard > Overview" title="Overview" description="Summary" />
+        <MetricSummaryCard label="Verified Skills" value="12" helper="Evidence-backed" />
+        <Badge variant="success">Verified</Badge>
+        <Input aria-label="Search input" placeholder="Search" />
         <LoadingState label="Checking status..." />
         <EmptyState title="No items" description="Nothing to show yet." />
         <ErrorState message="Connection failed" />
+        <SuccessBanner title="Saved" message="Profile updated" />
       </div>
     );
 
-    expect(screen.getByRole("status")).toHaveTextContent("Checking status...");
+    expect(screen.getByText("Dashboard > Overview")).toBeInTheDocument();
+    expect(screen.getByText("Verified Skills")).toBeInTheDocument();
+    expect(screen.getByText("Verified")).toBeInTheDocument();
+    expect(screen.getByLabelText("Search input")).toBeInTheDocument();
+    expect(screen.getAllByRole("status")[0]).toHaveTextContent("Checking status...");
     expect(screen.getByText("No items")).toBeInTheDocument();
     expect(screen.getByRole("alert")).toHaveTextContent("Connection failed");
+    expect(screen.getByText("Profile updated")).toBeInTheDocument();
   });
 
   it("renders DashboardShell navigation links and authenticated user", () => {

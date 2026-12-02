@@ -138,6 +138,9 @@ npx playwright test
 
 ### Project Tracking & Validation
 - [Stage 0 Validation Report](docs/STAGE_0_VALIDATION_REPORT.md)
+- [Stage 1 Foundation Decisions](docs/STAGE_1_FOUNDATION_DECISIONS.md)
+- [UI/UX Design Brief](docs/design/UI_UX_DESIGN_BRIEF.md)
+- [Design System Guidelines](docs/design/DESIGN_SYSTEM_GUIDELINES.md)
 - [Implementation Status](docs/IMPLEMENTATION_STATUS.md)
 - [Implementation Plan](docs/IMPLEMENTATION_PLAN.md)
 - [Changelog](docs/CHANGELOG.md)

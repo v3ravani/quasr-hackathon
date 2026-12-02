@@ -10,8 +10,10 @@ from fastapi.middleware.cors import CORSMiddleware
 
 from app.api.v1.router import api_v1_router
 from app.core.config import get_settings
+from app.core.database import SessionLocal
 from app.core.exceptions import register_exception_handlers
 from app.core.logging import configure_logging, request_id_ctx
+from app.services.demo_seed import seed_demo_workspace
 
 settings = get_settings()
 configure_logging(debug=settings.debug)
@@ -20,8 +22,18 @@ logger = logging.getLogger(__name__)
 
 @asynccontextmanager
 async def lifespan(_app: FastAPI) -> AsyncIterator[None]:
-    """Log application startup and shutdown."""
+    """Log application startup, seed development demo accounts, and log shutdown."""
     logger.info("Starting %s in %s mode", settings.app_name, settings.app_env)
+    if settings.app_env.lower() == "development":
+        db = SessionLocal()
+        try:
+            seed_demo_workspace(db)
+            logger.info("Demo accounts and Stage 3 catalog verified/seeded")
+        except Exception:
+            logger.exception("Failed to seed development demo workspace")
+            db.rollback()
+        finally:
+            db.close()
     yield
     logger.info("Shutting down %s", settings.app_name)
 

@@ -4,6 +4,7 @@ Uses Argon2id via `argon2-cffi` for password hashing and SHA-256 digests for
 opaque session/reset/verification tokens stored in SQLite.
 """
 
+import base64
 import hashlib
 import secrets
 import time
@@ -11,6 +12,7 @@ from collections import defaultdict, deque
 
 from argon2 import PasswordHasher
 from argon2.exceptions import InvalidHashError, VerificationError
+from cryptography.fernet import Fernet, InvalidToken
 
 _password_hasher = PasswordHasher()
 # Pre-computed dummy hash used when an email does not exist so login timing
@@ -57,6 +59,25 @@ def hash_token(raw_token: str) -> str:
 def constant_time_compare(left: str, right: str) -> bool:
     """Compare two secrets in constant time."""
     return secrets.compare_digest(left, right)
+
+
+def _derive_fernet(secret: str) -> Fernet:
+    """Derive a 32-byte URL-safe Fernet key from `AUTH_SECRET`."""
+    digest = hashlib.sha256(secret.encode("utf-8")).digest()
+    return Fernet(base64.urlsafe_b64encode(digest))
+
+
+def encrypt_secret(plaintext: str, *, auth_secret: str) -> str:
+    """Encrypt an integration credential (e.g., OAuth access token) at rest."""
+    return _derive_fernet(auth_secret).encrypt(plaintext.encode("utf-8")).decode("utf-8")
+
+
+def decrypt_secret(ciphertext: str, *, auth_secret: str) -> str | None:
+    """Decrypt a stored integration credential; returns None if invalid."""
+    try:
+        return _derive_fernet(auth_secret).decrypt(ciphertext.encode("utf-8")).decode("utf-8")
+    except InvalidToken:
+        return None
 
 
 class SlidingWindowRateLimiter:

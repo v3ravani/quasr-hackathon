@@ -3,11 +3,14 @@
 import * as React from "react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
+import { ShieldCheck, Sparkles } from "lucide-react";
 import { Button } from "@/components/ui/button";
-import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
+import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
+import { Input } from "@/components/ui/input";
 import { ErrorState } from "@/components/shared/status-states";
 import { getDefaultDashboardPath, useAuth } from "@/context/auth-context";
 import { ApiClientError } from "@/services/api-client";
+import { DEMO_ACCOUNTS, type DemoAccount } from "@/services/demo-accounts";
 
 export default function LoginPage() {
   const router = useRouter();
@@ -15,14 +18,14 @@ export default function LoginPage() {
   const [email, setEmail] = React.useState("");
   const [password, setPassword] = React.useState("");
   const [submitting, setSubmitting] = React.useState(false);
+  const [demoLoadingId, setDemoLoadingId] = React.useState<DemoAccount["id"] | null>(null);
   const [error, setError] = React.useState<string | null>(null);
 
-  const handleSubmit = async (e: React.FormEvent<HTMLFormElement>) => {
-    e.preventDefault();
+  const performLogin = async (targetEmail: string, targetPassword: string) => {
     setError(null);
     setSubmitting(true);
     try {
-      const user = await login({ email, password });
+      const user = await login({ email: targetEmail, password: targetPassword });
       router.push(getDefaultDashboardPath(user));
     } catch (err) {
       if (err instanceof ApiClientError) {
@@ -32,58 +35,120 @@ export default function LoginPage() {
       }
     } finally {
       setSubmitting(false);
+      setDemoLoadingId(null);
     }
   };
 
+  const handleSubmit = async (e: React.FormEvent<HTMLFormElement>) => {
+    e.preventDefault();
+    await performLogin(email, password);
+  };
+
+  const handleDemoLogin = async (account: DemoAccount) => {
+    setEmail(account.email);
+    setPassword(account.password);
+    setDemoLoadingId(account.id);
+    await performLogin(account.email, account.password);
+  };
+
   return (
-    <div className="flex min-h-screen items-center justify-center bg-background p-6">
+    <div className="flex min-h-screen flex-col items-center justify-center bg-background p-4 sm:p-6">
+      <div className="mb-6 flex items-center gap-2.5">
+        <span className="flex h-8 w-8 items-center justify-center rounded-md bg-accent text-sm font-semibold text-white">
+          P
+        </span>
+        <span className="text-base font-semibold tracking-tight text-ink">
+          Agentic Placement Intelligence
+        </span>
+      </div>
+
       <Card className="w-full max-w-md">
         <CardHeader>
           <CardTitle>Sign In</CardTitle>
+          <CardDescription>
+            Access your Student, College, or Company placement workspace.
+          </CardDescription>
         </CardHeader>
         <CardContent className="space-y-4">
           {error ? <ErrorState title="Sign-in failed" message={error} /> : null}
           <form onSubmit={handleSubmit} className="space-y-4">
             <div className="space-y-1.5">
-              <label htmlFor="email" className="block text-sm font-medium text-ink">
+              <label htmlFor="email" className="block text-xs font-medium text-ink">
                 Email address
               </label>
-              <input
+              <Input
                 id="email"
                 type="email"
                 required
                 autoComplete="email"
+                placeholder="name@institution.edu"
                 value={email}
                 onChange={(e) => setEmail(e.target.value)}
-                className="h-9 w-full rounded-md border border-border bg-surface px-3 text-sm text-ink focus:border-accent focus:outline-none"
               />
             </div>
 
             <div className="space-y-1.5">
-              <label htmlFor="password" className="block text-sm font-medium text-ink">
+              <label htmlFor="password" className="block text-xs font-medium text-ink">
                 Password
               </label>
-              <input
+              <Input
                 id="password"
                 type="password"
                 required
                 autoComplete="current-password"
+                placeholder="Enter your password"
                 value={password}
                 onChange={(e) => setPassword(e.target.value)}
-                className="h-9 w-full rounded-md border border-border bg-surface px-3 text-sm text-ink focus:border-accent focus:outline-none"
               />
             </div>
 
             <Button type="submit" className="w-full" disabled={submitting}>
-              {submitting ? "Signing in..." : "Sign In"}
+              {submitting && !demoLoadingId ? "Signing in..." : "Sign In"}
             </Button>
           </form>
 
-          <div className="flex items-center justify-between pt-2 text-sm">
-            <Link href="/" className="text-accent hover:underline">
+          <div className="space-y-2.5 rounded-lg border border-border bg-subtle/40 p-3">
+            <div className="flex items-center justify-between gap-2">
+              <div className="flex items-center gap-1.5 text-xs font-semibold text-ink">
+                <Sparkles className="h-3.5 w-3.5 text-accent" />
+                <span>Prototype Quick Access (Demo)</span>
+              </div>
+              <span className="text-[11px] text-muted">One-click login</span>
+            </div>
+            <div className="grid gap-2">
+              {DEMO_ACCOUNTS.map((account) => (
+                <button
+                  key={account.id}
+                  type="button"
+                  disabled={submitting}
+                  onClick={() => handleDemoLogin(account)}
+                  className="flex items-center justify-between rounded-md border border-border bg-surface px-3 py-2 text-left text-xs transition-colors hover:border-accent hover:bg-accent-soft/40 disabled:opacity-50"
+                >
+                  <div>
+                    <p className="font-semibold text-ink">{account.label}</p>
+                    <p className="text-[11px] text-muted">{account.email}</p>
+                  </div>
+                  <span className="rounded bg-accent-soft px-2 py-0.5 text-[11px] font-medium text-accent">
+                    {demoLoadingId === account.id ? "Signing in..." : account.dashboardPath}
+                  </span>
+                </button>
+              ))}
+            </div>
+            <p className="text-[11px] text-muted">
+              Demo password for all 3 accounts: <code className="font-mono text-ink">DemoPassword123!</code>
+            </p>
+          </div>
+
+          <div className="flex items-center gap-2 rounded-md border border-border bg-background px-3 py-2 text-xs text-muted">
+            <ShieldCheck className="h-3.5 w-3.5 shrink-0 text-accent" />
+            <span>Protected by FastAPI HTTP-only cookie sessions and CSRF validation.</span>
+          </div>
+
+          <div className="flex items-center justify-between border-t border-border pt-3 text-xs">
+            <Link href="/" className="font-medium text-ink-secondary hover:text-ink">
               Back to Home
             </Link>
-            <Link href="/register" className="text-accent hover:underline">
+            <Link href="/register" className="font-medium text-accent hover:underline">
               Create Account
             </Link>
           </div>

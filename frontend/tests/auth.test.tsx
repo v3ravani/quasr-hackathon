@@ -1,5 +1,5 @@
 import { describe, expect, it, vi, beforeEach } from "vitest";
-import { fireEvent, render, screen, waitFor } from "@testing-library/react";
+import { fireEvent, render, screen, waitFor, within } from "@testing-library/react";
 import { ProtectedRoute } from "@/components/shared/protected-route";
 import LoginPage from "@/app/(auth)/login/page";
 import { apiFetch, setCsrfToken } from "@/services/api-client";
@@ -167,5 +167,74 @@ describe("Stage 2 Authentication & Protected Routes", () => {
       })
     );
     vi.unstubAllGlobals();
+  });
+
+  it("logs in via one-click demo buttons for Student, College, and Company", async () => {
+    loginMock.mockResolvedValueOnce({
+      id: "d1",
+      email: "student.demo@techu.edu",
+      full_name: "Rahul Jain",
+      account_status: "active",
+      email_verified: true,
+      roles: ["student"],
+      assignments: [],
+      permissions: [],
+      csrf_token: "csrf",
+      last_login_at: null,
+    });
+    loginMock.mockResolvedValueOnce({
+      id: "d2",
+      email: "college.demo@techu.edu",
+      full_name: "Dr. Meera Nair (T&P)",
+      account_status: "active",
+      email_verified: true,
+      roles: ["tpo"],
+      assignments: [],
+      permissions: [],
+      csrf_token: "csrf",
+      last_login_at: null,
+    });
+    loginMock.mockResolvedValueOnce({
+      id: "d3",
+      email: "company.demo@cloudscale.io",
+      full_name: "Arjun Mehta (Recruiter)",
+      account_status: "active",
+      email_verified: true,
+      roles: ["recruiter"],
+      assignments: [],
+      permissions: [],
+      csrf_token: "csrf",
+      last_login_at: null,
+    });
+
+    const { container } = render(<LoginPage />);
+    const view = within(container);
+
+    fireEvent.click(view.getByRole("button", { name: /Login as Student/i }));
+    await waitFor(() => {
+      expect(loginMock).toHaveBeenCalledWith({
+        email: "student.demo@techu.edu",
+        password: "DemoPassword123!",
+      });
+      expect(pushMock).toHaveBeenCalledWith("/student");
+    });
+
+    fireEvent.click(view.getByRole("button", { name: /Login as College/i }));
+    await waitFor(() => {
+      expect(loginMock).toHaveBeenCalledWith({
+        email: "college.demo@techu.edu",
+        password: "DemoPassword123!",
+      });
+      expect(pushMock).toHaveBeenCalledWith("/college");
+    });
+
+    fireEvent.click(view.getByRole("button", { name: /Login as Company/i }));
+    await waitFor(() => {
+      expect(loginMock).toHaveBeenCalledWith({
+        email: "company.demo@cloudscale.io",
+        password: "DemoPassword123!",
+      });
+      expect(pushMock).toHaveBeenCalledWith("/company");
+    });
   });
 });
