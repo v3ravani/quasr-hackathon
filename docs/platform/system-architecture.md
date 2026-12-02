@@ -85,7 +85,7 @@ External integrations:
 | AI Orchestration | LangGraph |
 | LLM | Gemini API |
 | Document Processing | PyMuPDF and OCR |
-| Authentication | Auth.js / FastAPI authentication |
+| Authentication | FastAPI authentication (HTTP-only cookies) |
 | Deployment | Vercel and Render |
 | CI/CD | GitHub Actions |
 
@@ -429,6 +429,14 @@ For the initial implementation:
 - Record failures and error details.
 
 FastAPI background tasks alone should not be treated as a durable job queue for critical operations.
+
+### Isolated Coding Assessment Execution (Security Boundary)
+
+Student-submitted code in coding assessments and mock drives must **never** execute inside the main FastAPI backend process.
+
+- **Boundary:** The backend submits code, language, test cases, and strict CPU/memory/time limits to an isolated execution runner outside the main application process.
+- **Integration Contract:** Accepts `{ language, source_code, test_cases, time_limit_ms, memory_limit_mb }` and returns `{ status, passed_count, total_count, execution_time_ms, stdout_summary, error_type }`.
+- **Provider Deferral:** Selection of the specific sandbox runtime/provider (e.g., containerized worker or isolated judge service) is deferred until coding-assessment implementation in Stage 3/6.
 
 ## 12. External Integrations
 

@@ -562,7 +562,8 @@ Maintain the following files:
 
 ```text
 docs/
-├── stages.md
+├── platform/
+│   └── stages.md
 ├── IMPLEMENTATION_STATUS.md
 ├── IMPLEMENTATION_PLAN.md
 └── CHANGELOG.md

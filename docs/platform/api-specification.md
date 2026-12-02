@@ -80,6 +80,8 @@ Base path: `/api/v1/student`
 | PATCH | `/profile` | Update profile |
 | GET | `/profile/completion` | Get completion status |
 | GET | `/profile/resume` | Generate or retrieve resume data |
+| GET | `/profile/resume/config` | Get resume layout and section configuration |
+| PATCH | `/profile/resume/config` | Update resume layout and section configuration |
 
 ### Academic Information
 
@@ -99,6 +101,8 @@ Base path: `/api/v1/student`
 | PATCH | `/skills/{id}` | Update skill |
 | DELETE | `/skills/{id}` | Remove permitted skill |
 | GET | `/skills/{id}/evidence` | View skill evidence |
+| POST | `/skills/{id}/evidence` | Submit supporting skill evidence |
+| POST | `/skills/{id}/review-request` | Request manual skill verification review |
 | GET | `/skills/{id}/history` | View verification history |
 
 ### Projects and Certificates
@@ -112,6 +116,42 @@ Base path: `/api/v1/student`
 | GET | `/certificates` | List certificates |
 | POST | `/certificates` | Upload certificate |
 | DELETE | `/certificates/{id}` | Remove permitted certificate |
+
+### Experiences, Achievements, and Professional Links
+
+| Method | Endpoint | Purpose |
+|---|---|---|
+| GET | `/experiences` | List internships and work experiences |
+| POST | `/experiences` | Add experience |
+| PATCH | `/experiences/{id}` | Update experience |
+| DELETE | `/experiences/{id}` | Remove experience |
+| GET | `/achievements` | List achievements and competitions |
+| POST | `/achievements` | Add achievement |
+| PATCH | `/achievements/{id}` | Update achievement |
+| DELETE | `/achievements/{id}` | Remove achievement |
+| GET | `/links` | List professional links |
+| POST | `/links` | Add professional link |
+| DELETE | `/links/{id}` | Remove professional link |
+
+### Drives, Applications, and Eligibility Appeals
+
+| Method | Endpoint | Purpose |
+|---|---|---|
+| GET | `/drives` | List available college placement drives and eligibility |
+| GET | `/drives/{id}` | View drive details and eligibility reason codes |
+| POST | `/drives/{id}/apply` | Apply to an eligible placement drive |
+| POST | `/drives/{id}/appeal` | Submit eligibility appeal with supporting evidence |
+| GET | `/applications` | List student applications and recruitment timelines |
+
+### Privacy, Consent, and Data Rights
+
+| Method | Endpoint | Purpose |
+|---|---|---|
+| GET | `/consents` | List student consent records and active permissions |
+| POST | `/consents` | Grant or record consent (including guardian consent) |
+| DELETE | `/consents/{id}` | Revoke optional consent |
+| GET | `/export` | Export permitted personal profile data |
+| POST | `/deletion-request` | Submit account/data deletion request |
 
 ### Learning and Assessments
 
@@ -167,6 +207,10 @@ Base path: `/api/v1/college`
 | POST | `/programs` | Create program |
 | GET | `/batches` | List batches |
 | POST | `/batches` | Create batch |
+| GET | `/staff` | List college staff and department/batch scopes |
+| POST | `/staff/invite` | Invite college staff member |
+| PATCH | `/staff/{id}` | Update staff role, scope, or status |
+| DELETE | `/staff/{id}` | Revoke college staff access |
 
 ### Student Management
 
@@ -189,7 +233,9 @@ All student queries must be scoped to the authenticated college tenant.
 | GET | `/analytics/skill-gaps` | Get cohort skill gaps |
 | GET | `/analytics/readiness` | Get placement readiness |
 | GET | `/analytics/assessments` | Get assessment insights |
-| GET | `/analytics/reports` | Get available reports |
+| GET | `/analytics/fairness` | Get cohort fairness impact-ratio analysis |
+| GET | `/analytics/reports` | Get available reports (including NAAC/NIRF) |
+| GET | `/analytics/reports/{type}/export` | Export authorized report in CSV or PDF |
 
 ### Placement Management
 
@@ -201,8 +247,14 @@ All student queries must be scoped to the authenticated college tenant.
 | PATCH | `/drives/{id}` | Update drive |
 | GET | `/drives/{id}/eligibility` | View eligibility results |
 | POST | `/drives/{id}/evaluate` | Evaluate eligibility |
+| GET | `/drives/{id}/rules` | List versioned drive eligibility rules |
+| POST | `/drives/{id}/rules` | Create new eligibility rule version |
+| GET | `/drives/{id}/appeals` | List student eligibility appeals |
+| POST | `/drives/{id}/appeals/{appeal_id}/review` | Review or override eligibility decision |
 | GET | `/drives/{id}/applications` | View applications |
 | POST | `/drives/{id}/notify` | Send drive notifications |
+| GET | `/company-invitations` | List bulk company invitation templates and history |
+| POST | `/company-invitations` | Send bulk company invitations from template |
 
 ### Industry Intelligence
 
@@ -281,6 +333,22 @@ Base path: `/api/v1/recruitment`
 
 ## 8. Shared Platform APIs
 
+### Health Check
+
+Base path: `/api/v1/health`
+
+| Method | Endpoint | Purpose |
+|---|---|---|
+| GET | `/` | Verify API service and database connectivity |
+
+### Audit Logs
+
+Base path: `/api/v1/audit-logs`
+
+| Method | Endpoint | Purpose |
+|---|---|---|
+| GET | `/` | Query tenant-scoped, role-authorized audit records |
+
 ### Notifications
 
 Base path: `/api/v1/notifications`
@@ -317,7 +385,7 @@ Base path: `/api/v1/agents`
 | GET | `/runs/{id}` | Retrieve execution status |
 | POST | `/runs/{id}/review` | Submit authorized human review |
 
-Agent endpoints must validate user permissions and input references before execution.
+Agent endpoints must validate user permissions and input references before execution. Note: `/api/v1/college/intelligence/*` exposes college-specific cohort reports and institutional triggers, whereas `/api/v1/agents/*` provides the shared execution tracking and human-review lifecycle across all agent types.
 
 ## 9. Standard Response Format
 

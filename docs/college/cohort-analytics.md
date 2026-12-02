@@ -203,6 +203,8 @@ Allow authorised users to generate reports for:
 - Placement readiness.
 - Department comparison.
 - Batch comparison.
+- Accreditation-ready exports (NAAC / NIRF placement statistics, salary bands, higher studies, and branch-wise outcomes).
+- Fairness impact-ratio summary (four-fifths benchmark across authorized demographic/branch cohorts, flagged for human review).
 
 Reports should support:
 - Date range selection.

@@ -27,6 +27,8 @@ Every student skill must have one of the following statuses:
 
 A student must never receive Verified status merely by adding a skill manually.
 
+> **Processing vs. Canonical States:** `Claimed`, `Verified`, and `Expired` are the three canonical `student_skills` statuses. Intermediate ingestion states such as `Observed` and `Evidence-linked` are tracked on `skill_evidence.processing_state` during evidence collection and evaluation, not as canonical skill statuses.
+
 ## 3. Evidence Sources
 
 The system should evaluate evidence from multiple sources.
@@ -217,7 +219,7 @@ The module is ready when:
 ## 14. Out of Scope
 
 - External platform account connections: `platform-integrations.md`
-- Student profile management: `student-profile.md`
+- Student profile management: `student-profle.md`
 - Industry skill-demand analysis: `../college/industry-intelligence.md`
 - Personalised learning paths: `learning-and-assessments.md`
 - Database implementation: `../platform/database-schema.md`

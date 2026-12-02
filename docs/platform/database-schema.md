@@ -40,16 +40,16 @@ The database is divided into the following groups:
 | Group | Main Entities |
 |---|---|
 | Authentication | users, roles, user_roles, sessions |
-| College | colleges, departments, programs, batches, staff |
-| Student | student_profiles, academics, skills, projects, certificates |
+| College | colleges, departments, programs, batches, college_staff (via user_roles scoping) |
+| Student | student_profiles, academic_records, skills, student_skills, projects, certificates, experiences, achievements, professional_links, resume_configurations, consent_records |
 | Integrations | platform_accounts, imported_records, sync_logs |
 | Verification | skill_evidence, verification_records |
-| Learning | learning_paths, learning_activities, assessments |
+| Learning | learning_paths, learning_activities, assessments, assessment_questions, assessment_attempts, assessment_responses |
 | Company | companies, company_members |
-| Jobs | job_openings, job_skills, job_eligibility |
+| Jobs | job_openings, job_versions, job_skills, job_eligibility, job_colleges |
 | Discovery | candidate_access, shortlists, shortlist_candidates |
-| Recruitment | campaigns, applications, interviews, offers |
-| Intelligence | agent_runs, recommendations, analytics |
+| Placement & Recruitment | placement_drives, drive_eligibility_rules, eligibility_appeals, recruitment_campaigns, campaign_colleges, recruitment_stages, applications, application_events, interviews, offers |
+| Intelligence | agent_runs, recommendations |
 | Platform | notifications, files, audit_logs |
 
 ## 4. Authentication Tables
@@ -79,20 +79,24 @@ Stores supported platform roles.
 | name | String | Role name |
 | description | Text | Role description |
 
-Examples:
+Canonical roles (`roles.name`):
 
-- student
-- college_admin
-- placement_officer
-- faculty
-- company_admin
-- recruiter
-- hiring_manager
-- interviewer
+- `student`
+- `college_admin`
+- `tpo` (alias: `placement_officer`)
+- `placement_coordinator`
+- `faculty`
+- `college_viewer` (alias: `analyst`, `read_only_staff`)
+- `company_admin`
+- `recruitment_manager`
+- `recruiter`
+- `hiring_manager`
+- `interviewer`
+- `company_viewer` (alias: `viewer`, `read_only_member`)
 
 ### 4.3 user_roles
 
-Connects users to roles and organizational contexts.
+Connects users to roles, organizational contexts, and optional college department/batch scope.
 
 | Field | Type | Description |
 |---|---|---|
@@ -100,10 +104,15 @@ Connects users to roles and organizational contexts.
 | user_id | UUID | User reference |
 | role_id | UUID | Role reference |
 | college_id | UUID | Optional college context |
+| department_id | UUID | Optional department scope (for college staff) |
+| batch_id | UUID | Optional batch scope (for college staff) |
 | company_id | UUID | Optional company context |
+| status | String | Active, invited, disabled |
+| invited_by | UUID | Optional inviting user reference |
 | created_at | DateTime | Assignment time |
+| updated_at | DateTime | Last update |
 
-A user may have different authorized roles in different organizational contexts.
+A user may have different authorized roles in different organizational contexts. College staff (`faculty`, `placement_coordinator`, `college_viewer`) may be restricted to specific departments or batches via `department_id` and `batch_id`.
 
 ## 5. College Tables
 
@@ -275,6 +284,70 @@ Stores internships and work experience.
 | end_date | Date | End date |
 | experience_type | String | Internship or employment |
 
+### 6.8 achievements
+
+Stores student achievements, hackathons, awards, and competition rankings.
+
+| Field | Type | Description |
+|---|---|---|
+| id | UUID | Primary key |
+| student_id | UUID | Student reference (FK -> student_profiles.id) |
+| title | String | Achievement title |
+| category | String | Hackathon, competition, academic, scholarship, publication, leadership, other |
+| description | Text | Achievement details |
+| organizing_institution | String | Organizing body |
+| achievement_date | Date | Date of achievement |
+| rank_or_position | String | Optional rank or position (requires supporting evidence) |
+| certificate_id | UUID | Optional supporting certificate (FK -> certificates.id) |
+| external_url | String | Optional reference URL |
+| include_in_resume | Boolean | Whether to include in generated resume |
+| created_at | DateTime | Creation time |
+
+### 6.9 professional_links
+
+Stores student external professional links.
+
+| Field | Type | Description |
+|---|---|---|
+| id | UUID | Primary key |
+| student_id | UUID | Student reference (FK -> student_profiles.id) |
+| platform_name | String | LinkedIn, GitHub, Portfolio, Blog, Research, Other |
+| url | String | Validated URL |
+| is_reachable | Boolean | Optional link check status |
+| include_in_resume | Boolean | Whether to include in generated resume |
+| created_at | DateTime | Creation time |
+
+### 6.10 resume_configurations
+
+Stores student preferences for on-demand PDF resume generation.
+
+| Field | Type | Description |
+|---|---|---|
+| id | UUID | Primary key |
+| student_id | UUID | Student reference (FK -> student_profiles.id, unique) |
+| template_name | String | Selected resume layout |
+| included_sections | JSON | Ordered list of enabled sections and entry IDs |
+| updated_at | DateTime | Last configuration update |
+
+### 6.11 consent_records
+
+Stores granular, purpose-specific, revocable student consent records (including verifiable parental consent for under-18 students).
+
+| Field | Type | Description |
+|---|---|---|
+| id | UUID | Primary key |
+| student_id | UUID | Student reference (FK -> student_profiles.id) |
+| purpose | String | Profile processing, platform_connection, repo_import, document_processing, company_sharing, assessment, ai_analysis, parental_consent |
+| status | String | Granted, revoked, expired |
+| policy_version | String | Policy version identifier |
+| source | String | UI, onboarding, guardian_verification |
+| is_under_18_guardian_consent | Boolean | True when recorded as verifiable parental/guardian consent |
+| guardian_reference | String | Optional guardian verification reference (no raw sensitive IDs) |
+| granted_at | DateTime | Consent grant timestamp |
+| revoked_at | DateTime | Optional revocation timestamp |
+
+Revoking a consent record must prevent future processing that depends on that purpose while preserving historical auditability.
+
 ## 7. Platform Integration Tables
 
 ### 7.1 platform_accounts
@@ -332,9 +405,10 @@ Stores evidence supporting a claimed skill.
 | id | UUID | Primary key |
 | student_id | UUID | Student reference |
 | skill_id | UUID | Related skill |
-| evidence_type | String | Project, certificate, assessment, platform |
+| evidence_type | String | Project, certificate, assessment, platform, lab, mentor_attestation |
 | source_reference | String | Related source record |
 | evidence_description | Text | Evidence summary |
+| processing_state | String | `observed`, `evidence_linked`, `evaluated`, `rejected` (ingestion/evidence states; distinct from canonical `student_skills.status`) |
 | submitted_at | DateTime | Submission time |
 
 ### 8.2 verification_records
@@ -345,8 +419,10 @@ Stores verification decisions and history.
 |---|---|---|
 | id | UUID | Primary key |
 | student_skill_id | UUID | Student skill reference |
-| status | String | Verified, rejected, expired |
+| status | String | `claimed`, `verified`, `expired` (or `rejected` for decision record) |
 | verification_method | String | Automated, manual, assessment |
+| rule_version | String | Verification criteria/rule version used |
+| review_status | String | Auto_applied, pending_review, approved, rejected |
 | reviewer_id | UUID | Optional reviewer |
 | reason | Text | Decision explanation |
 | verified_at | DateTime | Decision time |
@@ -506,7 +582,32 @@ Stores job-specific eligibility criteria.
 
 Eligibility rule changes must create new versions.
 
-### 11.4 candidate_access
+### 11.4 job_versions
+
+Preserves snapshots of published job requirements when criteria change.
+
+| Field | Type | Description |
+|---|---|---|
+| id | UUID | Primary key |
+| job_id | UUID | Job reference (FK -> job_openings.id) |
+| version_number | Integer | Sequential version number |
+| requirements_snapshot | JSON | Snapshot of skills, academic criteria, and job details |
+| created_by | UUID | Recruiter/user reference |
+| created_at | DateTime | Version timestamp |
+
+### 11.5 job_colleges
+
+Tracks participating colleges selected for a job opening and their approval status.
+
+| Field | Type | Description |
+|---|---|---|
+| id | UUID | Primary key |
+| job_id | UUID | Job reference (FK -> job_openings.id) |
+| college_id | UUID | College reference (FK -> colleges.id) |
+| sharing_status | String | Invited, approved, declined, paused |
+| updated_at | DateTime | Last status change |
+
+### 11.6 candidate_access
 
 Tracks authorized company access to student profiles.
 
@@ -549,11 +650,68 @@ Connects candidates to shortlists.
 | recruiter_notes | Text | Internal notes |
 | added_at | DateTime | Addition time |
 
-## 12. Recruitment Tables
+## 12. Placement Drives and Recruitment Tables
 
-### 12.1 recruitment_campaigns
+> **Domain Distinction:** `placement_drives` are **college-owned** (tenant-scoped to `college_id`) and governed by TPOs/college rules, whereas `recruitment_campaigns` are **company-owned** (scoped to `company_id`). A company's `job_opening` or `recruitment_campaign` targeting a college can be linked to a college's `placement_drive` (`placement_drives.job_id` / `placement_drives.campaign_id`) once accepted/scheduled by the TPO.
 
-Stores recruitment campaigns.
+### 12.1 placement_drives
+
+Stores college-managed placement drives.
+
+| Field | Type | Description |
+|---|---|---|
+| id | UUID | Primary key |
+| college_id | UUID | College tenant (FK -> colleges.id) |
+| company_id | UUID | Optional company reference (FK -> companies.id) |
+| job_id | UUID | Optional linked job opening (FK -> job_openings.id) |
+| campaign_id | UUID | Optional linked recruitment campaign (FK -> recruitment_campaigns.id) |
+| title | String | Drive title / role |
+| description | Text | Drive details |
+| application_open_at | DateTime | Application window start |
+| application_deadline | DateTime | Application deadline |
+| drive_date | DateTime | Scheduled drive date/time (checked for calendar clashes within college) |
+| status | String | Draft, pending_approval, published, applications_closed, in_progress, completed, cancelled |
+| created_by | UUID | TPO/staff creator |
+| created_at | DateTime | Creation time |
+
+### 12.2 drive_eligibility_rules
+
+Stores versioned eligibility rules for a college placement drive.
+
+| Field | Type | Description |
+|---|---|---|
+| id | UUID | Primary key |
+| drive_id | UUID | Placement drive reference (FK -> placement_drives.id) |
+| rule_version | Integer | Sequential version number |
+| criteria | JSON | Academic, department, batch, verified skill, and custom rules |
+| change_summary | Text | Summary of changes from prior version |
+| effective_at | DateTime | Effective timestamp |
+| created_by | UUID | TPO/staff reference |
+| created_at | DateTime | Creation time |
+
+### 12.3 eligibility_appeals
+
+Tracks student eligibility appeals and TPO review/override decisions.
+
+| Field | Type | Description |
+|---|---|---|
+| id | UUID | Primary key |
+| drive_id | UUID | Placement drive reference (FK -> placement_drives.id) |
+| student_id | UUID | Student reference (FK -> student_profiles.id) |
+| rule_version | Integer | Rule version evaluated |
+| automated_status | String | Eligible, not_eligible, pending_review |
+| reason_codes | JSON | Automated reason codes |
+| appeal_reason | Text | Student appeal explanation |
+| supporting_file_id | UUID | Optional supporting document (FK -> files.id) |
+| review_status | String | Pending, approved, rejected |
+| reviewer_id | UUID | TPO reviewer (FK -> users.id) |
+| override_reason | Text | Mandatory reason when overriding automated result |
+| reviewed_at | DateTime | Review timestamp |
+| created_at | DateTime | Appeal submission time |
+
+### 12.4 recruitment_campaigns
+
+Stores company-owned recruitment campaigns.
 
 | Field | Type | Description |
 |---|---|---|
@@ -566,7 +724,7 @@ Stores recruitment campaigns.
 | end_date | DateTime | End date |
 | created_at | DateTime | Creation time |
 
-### 12.2 campaign_colleges
+### 12.5 campaign_colleges
 
 Connects campaigns to participating colleges.
 
@@ -577,7 +735,21 @@ Connects campaigns to participating colleges.
 | college_id | UUID | College reference |
 | participation_status | String | Invited, accepted, declined |
 
-### 12.3 applications
+### 12.6 recruitment_stages
+
+Stores configurable stages for a placement drive or recruitment campaign.
+
+| Field | Type | Description |
+|---|---|---|
+| id | UUID | Primary key |
+| drive_id | UUID | Optional placement drive (FK -> placement_drives.id) |
+| campaign_id | UUID | Optional recruitment campaign (FK -> recruitment_campaigns.id) |
+| name | String | Stage name (Screening, Aptitude, Coding, Technical, HR, Final) |
+| sequence_order | Integer | Stage order |
+| scheduled_at | DateTime | Optional schedule |
+| status | String | Pending, active, completed |
+
+### 12.7 applications
 
 Stores candidate applications.
 
@@ -586,11 +758,28 @@ Stores candidate applications.
 | id | UUID | Primary key |
 | student_id | UUID | Student reference |
 | job_id | UUID | Job reference |
+| drive_id | UUID | Optional college placement drive (FK -> placement_drives.id) |
 | campaign_id | UUID | Optional campaign |
+| eligibility_rule_version | Integer | Rule version used at evaluation |
 | status | String | Current application status |
-| eligibility_status | String | Eligible, not eligible, review |
+| eligibility_status | String | Eligible, not_eligible, pending_review |
 | profile_snapshot | JSON | Application-time profile data |
 | applied_at | DateTime | Application time |
+
+### 12.8 application_events
+
+Append-only timeline of recruitment events for an application.
+
+| Field | Type | Description |
+|---|---|---|
+| id | UUID | Primary key |
+| application_id | UUID | Application reference (FK -> applications.id) |
+| event_type | String | Submitted, eligibility_evaluated, shortlisted, assessment_completed, interview_scheduled, decision_recorded, offer_released, offer_responded |
+| actor_id | UUID | Responsible user or system actor |
+| previous_status | String | Prior status |
+| new_status | String | Updated status |
+| reason_or_notes | Text | Explanation or reference |
+| created_at | DateTime | Event timestamp |
 
 ### 12.4 interviews
 
@@ -636,7 +825,11 @@ Tracks AI agent executions.
 | organization_id | UUID | Relevant organization |
 | input_reference | JSON | Input references |
 | output_data | JSON | Validated output |
-| status | String | Pending, running, completed, failed |
+| status | String | Pending, running, completed, requires_review, failed, cancelled |
+| reviewer_id | UUID | Optional human reviewer (FK -> users.id) |
+| review_status | String | Pending_review, approved, overridden, rejected |
+| review_notes | Text | Optional reviewer remarks |
+| reviewed_at | DateTime | Optional review timestamp |
 | started_at | DateTime | Start time |
 | completed_at | DateTime | Completion time |
 
@@ -656,6 +849,10 @@ Stores AI-generated recommendations.
 | content | JSON | Recommendation data |
 | explanation | Text | Reasoning summary |
 | status | String | Pending, accepted, dismissed |
+| reviewer_id | UUID | Optional human reviewer (FK -> users.id) |
+| review_status | String | Pending_review, approved, edited, rejected |
+| review_notes | Text | Optional reviewer remarks |
+| reviewed_at | DateTime | Optional review timestamp |
 | created_at | DateTime | Creation time |
 
 Recommendations must remain distinguishable from verified facts and approved decisions.
@@ -705,6 +902,8 @@ Stores important platform events.
 | entity_id | UUID | Affected record |
 | previous_value | JSON | Optional previous state |
 | new_value | JSON | Optional new state |
+| outcome | String | Success, failure, denied |
+| correlation_id | String | Request or correlation ID |
 | timestamp | DateTime | Event time |
 
 Audit records should be append-only through application permissions and controlled database operations.

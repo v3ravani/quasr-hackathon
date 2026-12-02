@@ -16,17 +16,17 @@ Each user must only access information they are authorized to view or modify.
 
 ## 2. Authentication Architecture
 
-Use a centralized authentication system.
+Use a centralized authentication system with **FastAPI as the single authentication and session authority**.
 
-**Recommended implementation:**
-- Frontend: Next.js.
-- Authentication: Auth.js or a centralized FastAPI authentication implementation.
+**Approved implementation:**
+- Frontend: Next.js (communicates with FastAPI using `credentials: 'include'` so HTTP-only cookies are forwarded; Next.js middleware/server components validate sessions via FastAPI `/api/v1/auth/me` rather than maintaining a separate Auth.js session store).
+- Authentication & Session Authority: Centralized FastAPI authentication using secure HTTP-only cookies.
 - Backend authorization: FastAPI dependencies.
 - Password hashing: Argon2id.
-- Session management: Secure HTTP-only cookies.
+- CSRF Protection: Enforce `SameSite` cookie attributes plus CSRF double-submit token or strict `Origin`/`Referer` validation on all state-changing requests.
 - Database: SQLite through SQLAlchemy.
 
-Choose one primary session authority. Do not maintain independent, conflicting authentication sessions in Next.js and FastAPI.
+Do not introduce a competing Auth.js session authority or maintain independent authentication sessions in Next.js and FastAPI.
 
 ### Authentication Features
 
@@ -96,17 +96,17 @@ Students must not access another student's private profile or records.
 
 College users belong to a specific college tenant.
 
-Roles:
+Canonical Roles (mapped in `user_roles` and `roles`):
 
-| Role | Permissions |
-|---|---|
-| College Admin | Full college-level administration |
-| TPO | Placement and recruitment management |
-| Placement Coordinator | Drive and candidate coordination |
-| Faculty | Assigned academic and student insights |
-| Analyst | Read-only reports and analytics |
+| Canonical Role (`roles.name`) | Display / Module Aliases | Permissions |
+|---|---|---|
+| `college_admin` | College Admin, College Administrator | Full college-level administration |
+| `tpo` | TPO, Training and Placement Officer, `placement_officer` | Placement drives, eligibility rules, and recruitment management |
+| `placement_coordinator` | Placement Coordinator | Drive and candidate coordination |
+| `faculty` | Faculty, Faculty / Department Coordinator | Assigned academic and student cohort insights |
+| `college_viewer` | Analyst, Read-only Staff | Read-only reports and analytics |
 
-Permissions should be configurable through role-based access control.
+College staff roles (`faculty`, `placement_coordinator`, `college_viewer`) may additionally be scoped to specific `department_id` or `batch_id` contexts via `user_roles`.
 
 A college user must never access another college's private records.
 
@@ -114,14 +114,16 @@ A college user must never access another college's private records.
 
 Company users belong to a specific company tenant.
 
-Roles:
+Canonical Roles (mapped in `user_roles` and `company_members.role`):
 
-| Role | Permissions |
-|---|---|
-| Company Admin | Company account and team management |
-| Recruiter | Job and recruitment management |
-| Hiring Manager | Candidate review and interview decisions |
-| Viewer | Read-only authorized recruitment information |
+| Canonical Role (`roles.name`) | Display / Module Aliases | Permissions |
+|---|---|---|
+| `company_admin` | Company Admin, Company Administrator | Company account and team management |
+| `recruitment_manager` | Recruitment Manager | Job openings, shortlists, college coordination, and campaign oversight |
+| `recruiter` | Recruiter | Job and recruitment management, candidate discovery |
+| `hiring_manager` | Hiring Manager | Candidate review and interview decisions |
+| `interviewer` | Interviewer | Assigned interviews and interview feedback submission |
+| `company_viewer` | Viewer, Read-only Member | Read-only authorized recruitment information |
 
 Company users must only access their organization's jobs, candidates, and recruitment records.
 

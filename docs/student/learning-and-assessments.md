@@ -373,7 +373,7 @@ The module is ready when:
 - Skill verification decisions: `skill-verification.md`
 - Company job requirements: `../company/job-and-role-management.md`
 - College-managed mock drive configuration: `../college/placement-management.md`
-- Official placement eligibility: `../platform` placement engine specification
+- Official placement eligibility: `../college/placement-management.md`
 - Shared database definitions: `../platform/database-schema.md`
 
 **End of document.**

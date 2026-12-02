@@ -78,6 +78,12 @@ Store:
 
 Do not treat general platform registration as consent for every optional data-processing activity.
 
+### Under-18 Students and Parental Consent
+
+- If a student's recorded date of birth indicates they are under 18, require verifiable parental/guardian consent (`purpose = parental_consent`, `is_under_18_guardian_consent = true`) before enabling optional data sharing or external integrations.
+- Disable behavioural profiling or tracking for under-18 students.
+- Treat DPDP Act 2023 / Rules 2025 alignment as engineering requirements; external legal review remains mandatory before production deployment.
+
 ### Consent Management
 
 Students must be able to:
@@ -233,7 +239,7 @@ The platform must not use sensitive personal attributes to determine candidate s
 - Explain important recommendations.
 - Distinguish missing information from negative evidence.
 - Avoid treating claimed skills as verified.
-- Monitor outcomes across relevant cohorts where legally permitted.
+- Monitor outcomes across relevant cohorts (gender, category, branch, and college tier where lawfully permitted) using impact-ratio analysis (four-fifths / 80% benchmark) and flag disparities for human review.
 - Investigate unexplained disparities.
 - Allow authorized human review.
 - Avoid automatic rejection based solely on AI predictions.

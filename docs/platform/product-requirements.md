@@ -141,6 +141,8 @@ Skill states:
 - Verified
 - Expired
 
+(`Observed` and `Evidence-linked` represent intermediate evidence/processing states in the ingestion and verification pipeline, not canonical skill statuses.)
+
 AI may assist evaluation but cannot independently declare a skill verified without the required verification process.
 
 ### Workflow 3: Personalized Learning
@@ -306,7 +308,7 @@ The system should follow applicable data protection requirements, including Indi
 | AI Agent Framework | LangGraph |
 | LLM | Gemini API |
 | Document Processing | PyMuPDF, OCR |
-| Authentication | Auth.js / FastAPI authentication |
+| Authentication | FastAPI authentication (HTTP-only cookies) |
 | Deployment | Vercel, Render |
 | CI/CD | GitHub Actions |
 

@@ -39,6 +39,13 @@ Each drive must contain:
 
 Each drive must have a unique identifier and belong to the relevant college.
 
+> **Relationship to Company Campaigns:** College `placement_drives` are tenant-scoped to the college (`college_id`) and governed by TPOs. Company-owned `recruitment_campaigns` or `job_openings` targeting a college may be linked to a college's `placement_drive` once accepted by the TPO, keeping college eligibility rules and approval gates distinct from company internal shortlists.
+
+### Calendar Clash Detection & Bulk Company Invitations
+
+- Scheduling a `drive_date` must check for overlapping drives on the same college calendar and warn or prevent unintended clashes.
+- TPOs can maintain reusable company invitation mail templates and send bulk invitations to companies in the college's company directory, tracking responses.
+
 ### Drive Status
 
 - Draft.
