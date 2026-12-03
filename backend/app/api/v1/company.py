@@ -48,7 +48,13 @@ def get_company_profile(
             "id": company.id,
             "name": company.name,
             "industry": company.industry,
+            "website": company.website,
+            "description": company.description,
+            "headquarters": company.headquarters,
+            "size_band": company.size_band,
+            "hiring_regions": company.hiring_regions,
             "verification_status": company.verification_status,
+            "verification_reason": company.verification_reason,
         },
     )
 

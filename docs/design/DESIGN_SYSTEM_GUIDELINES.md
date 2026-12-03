@@ -1,3 +1,5 @@
+> **LEGACY (Stages 1–4 UI):** This document governs Stages 1–4 only. All Stage 5+ Company Platform work and future dashboard migrations use the new design language in [DESIGN_BRIEF_V2.md](file:///D:/Hackathon/quasr-hackathon/docs/design/DESIGN_BRIEF_V2.md).
+
 # Design System Guidelines — Frontend Engineering Standard
 
 **Document:** `docs/design/DESIGN_SYSTEM_GUIDELINES.md`  

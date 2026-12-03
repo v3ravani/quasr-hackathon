@@ -41,7 +41,15 @@ from app.models.college_ops import (
     Recommendation,
     ReportSnapshot,
 )
-from app.models.company import Company, CompanyMember
+from app.models.company import Company, CompanyInvitation, CompanyMember
+from app.models.stage5_company import (
+    CompanyNotification,
+    JobCollege,
+    JobVersion,
+    SavedDiscoverFilter,
+    Shortlist,
+    ShortlistEntry,
+)
 from app.models.integrations import ImportedRecord, PlatformAccount, SyncLog
 from app.models.learning import (
     Assessment,
@@ -100,7 +108,9 @@ __all__ = [
     "College",
     "Company",
     "CompanyContact",
+    "CompanyInvitation",
     "CompanyMember",
+    "CompanyNotification",
     "ConsentRecord",
     "Department",
     "DriveAllocationProposal",
@@ -123,9 +133,11 @@ __all__ = [
     "InterventionParticipant",
     "JdSkillMention",
     "Job",
+    "JobCollege",
     "JobEligibility",
     "JobOpening",
     "JobSkill",
+    "JobVersion",
     "LearningActivity",
     "LearningPath",
     "OfferRecord",
@@ -143,7 +155,10 @@ __all__ = [
     "ResumeVersion",
     "RiskSuggestion",
     "Role",
+    "SavedDiscoverFilter",
     "SessionRecord",
+    "Shortlist",
+    "ShortlistEntry",
     "Skill",
     "SkillAlias",
     "SkillEvidence",

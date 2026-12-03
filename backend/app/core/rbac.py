@@ -94,23 +94,36 @@ ROLE_PERMISSIONS: dict[str, set[str]] = {
         "company:write",
         "company:members:manage",
         "company:jobs:manage",
+        "company:discover:read",
+        "company:shortlists:manage",
+        "company:colleges:manage",
     },
     "recruitment_manager": {
         "company:read",
         "company:jobs:manage",
+        "company:discover:read",
+        "company:shortlists:manage",
+        "company:colleges:manage",
     },
     "recruiter": {
         "company:read",
         "company:jobs:manage",
+        "company:discover:read",
+        "company:shortlists:manage",
+        "company:colleges:manage",
     },
     "hiring_manager": {
         "company:read",
+        "company:discover:read",
+        "company:shortlists:manage",
     },
     "interviewer": {
         "company:read",
+        "company:discover:read",
     },
     "company_viewer": {
         "company:read",
+        "company:discover:read",
     },
 }
 
