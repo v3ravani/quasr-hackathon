@@ -338,8 +338,8 @@ def test_integrations_mock_drives_learning_drives_and_privacy(stage3_env) -> Non
     drive_titles = {d["title"] for d in drives}
     assert "Draft Hidden Drive" not in drive_titles
     target_drive = next(d for d in drives if d["id"] == pub_drive_id)
-    assert target_drive["eligibility_status"] in {"not_eligible", "pending_review"}
-    assert "ACADEMIC_DATA_MISSING" in target_drive["reason_codes"]
+    assert target_drive["eligibility_status"] in {"not_eligible", "pending_review", "undetermined"}
+    assert any(c.startswith("MISSING_DATA") for c in target_drive["reason_codes"])
 
     # Appeal submission
     appeal = client.post(

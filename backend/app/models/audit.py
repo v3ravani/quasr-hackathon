@@ -18,14 +18,16 @@ def _utcnow() -> datetime:
 
 
 class AuditLog(Base):
-    """Append-only audit trail for security, auth, membership, and tenant events.
+    """Append-only, hash-chained audit trail for security, auth, membership, and tenant events.
 
-    Includes `outcome` and `correlation_id` per Stage 0 resolution S0-016.
+    Includes `seq`, `prev_hash`, `hash`, `actor_type`, `outcome`, and `correlation_id`.
     """
 
     __tablename__ = "audit_logs"
 
     id: Mapped[str] = mapped_column(String(36), primary_key=True, default=_uuid_str)
+    seq: Mapped[int] = mapped_column(nullable=False, default=1, index=True)
+    actor_type: Mapped[str] = mapped_column(String(32), nullable=False, default="user")
     actor_id: Mapped[str | None] = mapped_column(
         String(36),
         ForeignKey("users.id", ondelete="SET NULL"),
@@ -41,6 +43,8 @@ class AuditLog(Base):
     new_value: Mapped[dict[str, object] | None] = mapped_column(JSON, nullable=True)
     outcome: Mapped[str] = mapped_column(String(32), nullable=False, default="success")
     correlation_id: Mapped[str | None] = mapped_column(String(64), nullable=True)
+    prev_hash: Mapped[str] = mapped_column(String(64), nullable=False, default="0" * 64)
+    hash: Mapped[str] = mapped_column(String(64), nullable=False, default="")
     timestamp: Mapped[datetime] = mapped_column(
         DateTime(timezone=True),
         default=_utcnow,

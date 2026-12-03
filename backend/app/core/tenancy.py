@@ -200,6 +200,45 @@ def require_permissions(*required: str) -> Callable[..., AuthenticatedContext]:
     return dependency
 
 
+def authorize(
+    ctx: AuthenticatedContext,
+    action: str,
+    resource: object | None = None,
+) -> None:
+    """Single enforcement point for RBAC permission and tenant/department/batch scope."""
+    if action not in ctx.permissions:
+        raise AppException(
+            message=f"Insufficient permissions for {action}",
+            code="PERMISSION_DENIED",
+            status_code=403,
+        )
+    if resource is None:
+        return
+    res_college = getattr(resource, "college_id", None)
+    if res_college is not None:
+        college_id, dept_ids, batch_ids = ctx.college_scope()
+        if not college_id or res_college != college_id:
+            raise AppException(
+                message="Resource not found in tenant",
+                code="RESOURCE_NOT_FOUND",
+                status_code=404,
+            )
+        res_dept = getattr(resource, "department_id", None)
+        if dept_ids and res_dept is not None and res_dept not in dept_ids:
+            raise AppException(
+                message="Resource outside department scope",
+                code="PERMISSION_DENIED",
+                status_code=403,
+            )
+        res_batch = getattr(resource, "batch_id", None)
+        if batch_ids and res_batch is not None and res_batch not in batch_ids:
+            raise AppException(
+                message="Resource outside batch scope",
+                code="PERMISSION_DENIED",
+                status_code=403,
+            )
+
+
 def require_roles(*allowed_roles: str) -> Callable[..., AuthenticatedContext]:
     """Dependency enforcing that the user holds at least one allowed canonical role."""
     normalized = {normalize_role_name(r) for r in allowed_roles}

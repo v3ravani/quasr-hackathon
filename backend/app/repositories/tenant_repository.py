@@ -5,14 +5,69 @@ organization-owned queries must pass through tenant-scoped filters derived
 from `AuthenticatedContext`.
 """
 
-from sqlalchemy import select
-from sqlalchemy.orm import Session
+from typing import TypeVar
+
+from sqlalchemy import event, select
+from sqlalchemy.orm import ORMExecuteState, Session
 
 from app.core.exceptions import AppException
 from app.core.tenancy import AuthenticatedContext
 from app.models.auth import User, UserRole
-from app.models.college import College, StudentProfile
+from app.models.college import Batch, College, Department, Program, StudentProfile
+from app.models.college_ops import (
+    AgentRun,
+    CalendarEvent,
+    CandidateAccess,
+    CohortIntervention,
+    EmailTemplate,
+    OutreachCampaign,
+    PlacementPrediction,
+    Recommendation,
+    ReportSnapshot,
+)
 from app.models.company import Company, CompanyMember
+from app.models.governance import ApprovalRequest, Job
+from app.models.placement import PlacementDrive
+from app.models.stage4_ops import (
+    CompanyContact,
+    DriveAllocationProposal,
+    FairnessFlag,
+    InboundEmail,
+    JdSkillMention,
+    OfferRecord,
+    RiskSuggestion,
+    SkillGapAlert,
+    StudentOutcome,
+)
+
+T = TypeVar("T")
+
+TENANT_SCOPED_MODELS: tuple[type[Any], ...] = (
+    Department,
+    Program,
+    Batch,
+    StudentProfile,
+    PlacementDrive,
+    CalendarEvent,
+    CohortIntervention,
+    EmailTemplate,
+    OutreachCampaign,
+    CandidateAccess,
+    Recommendation,
+    PlacementPrediction,
+    ReportSnapshot,
+    ApprovalRequest,
+    AgentRun,
+    CompanyContact,
+    DriveAllocationProposal,
+    FairnessFlag,
+    InboundEmail,
+    JdSkillMention,
+    OfferRecord,
+    RiskSuggestion,
+    SkillGapAlert,
+    StudentOutcome,
+)
 
 
 def require_college_tenant(ctx: AuthenticatedContext) -> tuple[str, list[str], list[str]]:
@@ -132,3 +187,76 @@ def get_own_student_profile(db: Session, ctx: AuthenticatedContext) -> StudentPr
             status_code=404,
         )
     return profile
+
+
+def get_scoped_college_entity(
+    db: Session,
+    ctx: AuthenticatedContext,
+    model: type[T],
+    entity_id: str,
+    *,
+    label: str = "Resource",
+) -> T:
+    """Fetch a single tenant-owned entity by ID scoped to `ctx`'s college_id."""
+    college_id, dept_ids, _ = require_college_tenant(ctx)
+    col_field = getattr(model, "college_id", None) or getattr(model, "organization_id")
+    stmt = select(model).where(getattr(model, "id") == entity_id, col_field == college_id)
+    if dept_ids and hasattr(model, "department_id"):
+        stmt = stmt.where(getattr(model, "department_id").in_(dept_ids))
+    obj = db.scalar(stmt)
+    if obj is None:
+        raise AppException(message=f"{label} not found", code="RESOURCE_NOT_FOUND", status_code=404)
+    return obj
+
+
+def list_scoped_college_entities(
+    db: Session,
+    ctx: AuthenticatedContext,
+    model: type[T],
+) -> list[T]:
+    """List tenant-owned entities scoped to `ctx`'s college_id and optional department scope."""
+    college_id, dept_ids, _ = require_college_tenant(ctx)
+    col_field = getattr(model, "college_id", None) or getattr(model, "organization_id")
+    stmt = select(model).where(col_field == college_id)
+    if dept_ids and hasattr(model, "department_id"):
+        stmt = stmt.where(getattr(model, "department_id").in_(dept_ids))
+    return list(db.scalars(stmt).all())
+
+
+_GUARD_REGISTERED = False
+
+
+def enable_tenant_query_guard(session_cls: type[Session] | Any) -> None:
+    """Test-time SQLAlchemy guard rejecting SELECTs on tenant models lacking a college/org filter."""
+    global _GUARD_REGISTERED
+    if not _GUARD_REGISTERED:
+        @event.listens_for(Session, "do_orm_execute")
+        def _guard_unscoped_tenant_select(execute_state: ORMExecuteState) -> None:
+            if not execute_state.session.info.get("tenant_guard"):
+                return
+            if not execute_state.is_select or execute_state.execution_options.get("allow_unscoped"):
+                return
+            if getattr(execute_state.load_options, "_refresh_state", None) is not None:
+                return
+            stmt = execute_state.statement
+            scoped_tables = {m.__tablename__ for m in TENANT_SCOPED_MODELS}
+            hit_tables: set[str] = set()
+            for t in stmt.get_final_froms():
+                tname = getattr(t, "name", None)
+                if tname in scoped_tables:
+                    hit_tables.add(tname)
+            for desc in getattr(stmt, "column_descriptions", []):
+                ent = desc.get("entity")
+                tname = getattr(ent, "__tablename__", None)
+                if tname in scoped_tables:
+                    hit_tables.add(tname)
+            if not hit_tables:
+                return
+            wc = getattr(stmt, "whereclause", None)
+            where_sql = "" if wc is None else str(wc)
+            if "college_id" not in where_sql and "organization_id" not in where_sql and "user_id" not in where_sql:
+                raise RuntimeError(
+                    f"Unscoped tenant SELECT detected on {sorted(hit_tables)}; "
+                    "must filter by college_id/organization_id or pass allow_unscoped=True."
+                )
+        _GUARD_REGISTERED = True

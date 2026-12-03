@@ -11,10 +11,12 @@ from app.models.auth import Role
 
 CANONICAL_ROLES: dict[str, str] = {
     "student": "Student belonging to a single college tenant",
+    "university_admin": "University-level oversight across member colleges",
     "college_admin": "Full college-level administration",
     "tpo": "Training and Placement Officer",
     "placement_coordinator": "College placement drive and candidate coordination",
     "faculty": "Assigned academic and student cohort insights",
+    "mentor": "Faculty mentor assigned to support students and attest skills",
     "college_viewer": "Read-only college reports and analytics",
     "company_admin": "Company account and team management",
     "recruitment_manager": "Company job openings, shortlists, and campaign oversight",
@@ -37,6 +39,12 @@ ROLE_PERMISSIONS: dict[str, set[str]] = {
         "student:profile:read",
         "student:profile:write",
     },
+    "university_admin": {
+        "college:read",
+        "college:students:read",
+        "college:analytics:read",
+        "college:audit:read",
+    },
     "college_admin": {
         "college:read",
         "college:write",
@@ -47,6 +55,8 @@ ROLE_PERMISSIONS: dict[str, set[str]] = {
         "college:drives:manage",
         "college:outreach:manage",
         "college:ai:review",
+        "college:audit:read",
+        "college:fairness:read",
     },
     "tpo": {
         "college:read",
@@ -56,6 +66,8 @@ ROLE_PERMISSIONS: dict[str, set[str]] = {
         "college:drives:manage",
         "college:outreach:manage",
         "college:ai:review",
+        "college:audit:read",
+        "college:fairness:read",
     },
     "placement_coordinator": {
         "college:read",
@@ -67,6 +79,11 @@ ROLE_PERMISSIONS: dict[str, set[str]] = {
         "college:read",
         "college:students:read",
         "college:analytics:read",
+    },
+    "mentor": {
+        "college:read",
+        "college:students:read",
+        "college:skills:attest",
     },
     "college_viewer": {
         "college:read",

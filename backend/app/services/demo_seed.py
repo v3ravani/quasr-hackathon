@@ -172,6 +172,7 @@ def seed_demo_workspace(db: Session) -> None:
                 is_current=True,
                 active_backlogs=0,
                 record_source="college",
+                verification_status="verified",
             )
         )
         proj = Project(

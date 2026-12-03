@@ -88,14 +88,16 @@ def evaluate_skill_verification(
     - Mark `expired` if the latest verification expired (`expires_at <= now`).
     """
     now = datetime.now(UTC)
-    evidences = list(
-        db.scalars(
+    evidences = [
+        e
+        for e in db.scalars(
             select(SkillEvidence).where(
                 SkillEvidence.student_id == student.id,
                 SkillEvidence.skill_id == student_skill.skill_id,
             )
         ).all()
-    )
+        if not e.self_reported
+    ]
 
     if not evidences:
         student_skill.status = "claimed"

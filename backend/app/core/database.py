@@ -15,13 +15,42 @@ class Base(DeclarativeBase):
 
 
 def _configure_sqlite_engine(engine: Engine) -> None:
-    """Enable SQLite foreign key constraints on every new connection."""
+    """Enable SQLite foreign keys, WAL mode, and busy_timeout on every new connection."""
 
     @event.listens_for(engine, "connect")
     def set_sqlite_pragma(dbapi_connection: Any, _connection_record: Any) -> None:
         cursor = dbapi_connection.cursor()
         cursor.execute("PRAGMA foreign_keys=ON;")
+        cursor.execute("PRAGMA journal_mode=WAL;")
+        cursor.execute("PRAGMA busy_timeout=5000;")
         cursor.close()
+
+
+def ensure_sqlite_audit_triggers(target: Engine | Any) -> None:
+    """Install append-only SQLite triggers on `audit_logs` if not already present."""
+    stmts = [
+        """
+        CREATE TRIGGER IF NOT EXISTS trg_audit_logs_no_update
+        BEFORE UPDATE ON audit_logs
+        BEGIN
+            SELECT RAISE(ABORT, 'audit_logs is append-only and cannot be updated');
+        END;
+        """,
+        """
+        CREATE TRIGGER IF NOT EXISTS trg_audit_logs_no_delete
+        BEFORE DELETE ON audit_logs
+        BEGIN
+            SELECT RAISE(ABORT, 'audit_logs is append-only and cannot be deleted');
+        END;
+        """,
+    ]
+    if isinstance(target, Engine):
+        with target.begin() as conn:
+            for s in stmts:
+                conn.execute(text(s))
+    else:
+        for s in stmts:
+            target.execute(text(s))
 
 
 def build_engine(database_url: str | None = None) -> Engine:

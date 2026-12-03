@@ -56,6 +56,16 @@ class Settings(BaseSettings):
     frontend_url: str = "http://localhost:3000"
     backend_url: str = "http://localhost:8000"
 
+    # Stage 4 governance, privacy, and outreach settings
+    require_platform_admin_approval: bool = False
+    min_cohort_size: int = 5
+    smtp_host: str = ""
+    smtp_port: int = 587
+    smtp_username: str = ""
+    smtp_password: str = ""
+    imap_host: str = ""
+    imap_port: int = 993
+
     @field_validator("database_url")
     @classmethod
     def validate_database_url(cls, value: str) -> str:

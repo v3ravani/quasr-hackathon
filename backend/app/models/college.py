@@ -21,12 +21,29 @@ def _utcnow() -> datetime:
     return datetime.now(UTC)
 
 
+class University(Base):
+    """Optional parent university grouping one or more colleges."""
+
+    __tablename__ = "universities"
+
+    id: Mapped[str] = mapped_column(String(36), primary_key=True, default=_uuid_str)
+    name: Mapped[str] = mapped_column(String(255), nullable=False)
+    code: Mapped[str] = mapped_column(String(64), unique=True, nullable=False)
+    created_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), default=_utcnow)
+
+
 class College(Base):
     """Independent college tenant."""
 
     __tablename__ = "colleges"
 
     id: Mapped[str] = mapped_column(String(36), primary_key=True, default=_uuid_str)
+    university_id: Mapped[str | None] = mapped_column(
+        String(36),
+        ForeignKey("universities.id", ondelete="SET NULL"),
+        nullable=True,
+        index=True,
+    )
     name: Mapped[str] = mapped_column(String(255), nullable=False)
     code: Mapped[str] = mapped_column(String(64), unique=True, nullable=False)
     email: Mapped[str] = mapped_column(String(320), nullable=False)
@@ -127,6 +144,12 @@ class StudentProfile(Base):
         String(36),
         ForeignKey("programs.id", ondelete="SET NULL"),
         nullable=True,
+    )
+    mentor_id: Mapped[str | None] = mapped_column(
+        String(36),
+        ForeignKey("users.id", ondelete="SET NULL"),
+        nullable=True,
+        index=True,
     )
     batch_id: Mapped[str | None] = mapped_column(
         String(36),

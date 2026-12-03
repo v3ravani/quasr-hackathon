@@ -126,11 +126,21 @@ def start_mock_drive_session(
             status_code=503,
         )
 
+    import hashlib
+
     session_id = str(uuid.uuid4())
+    seed_hex = hashlib.sha256(f"{student.id}:{target_role}:{session_id}".encode("utf-8")).hexdigest()
+    rng = random.Random(int(seed_hex[:16], 16))
+
     all_apt_qs = list(
-        db.scalars(select(AssessmentQuestion).where(AssessmentQuestion.assessment_id == apt.id)).all()
+        db.scalars(
+            select(AssessmentQuestion).where(
+                AssessmentQuestion.assessment_id == apt.id,
+                AssessmentQuestion.review_status == "approved",
+            )
+        ).all()
     )
-    selected_apt = random.sample(all_apt_qs, min(30, len(all_apt_qs)))
+    selected_apt = rng.sample(all_apt_qs, min(30, len(all_apt_qs)))
 
     apt_attempt = AssessmentAttempt(
         assessment_id=apt.id,
@@ -327,25 +337,57 @@ def evaluate_coding_submission(
             if settings.judge0_api_key:
                 headers["X-Auth-Token"] = settings.judge0_api_key
                 headers["Authorization"] = settings.judge0_api_key
+            hidden_cases = q.question_data.get("hidden_test_cases") or []
             try:
                 with httpx.Client(timeout=15.0) as client:
-                    res = client.post(
-                        f"{settings.judge0_api_url.rstrip('/')}/submissions?base64_encoded=false&wait=true",
-                        headers=headers,
-                        json={"source_code": code, "language_id": lang_id},
-                    )
-                    res.raise_for_status()
-                    j_data = res.json()
-                    status_id = (j_data.get("status") or {}).get("id")
-                    passed = status_id == 3  # Accepted
-                    awarded = q.marks if passed else 0.0
-                    eval_info = {
-                        "execution_status": "executed",
-                        "judge0_status": j_data.get("status"),
-                        "stdout": j_data.get("stdout"),
-                        "stderr": j_data.get("stderr") or j_data.get("compile_output"),
-                        "time": j_data.get("time"),
-                    }
+                    if hidden_cases:
+                        case_results: list[dict[str, Any]] = []
+                        passed_count = 0
+                        for idx, tc in enumerate(hidden_cases, start=1):
+                            res = client.post(
+                                f"{settings.judge0_api_url.rstrip('/')}/submissions?base64_encoded=false&wait=true",
+                                headers=headers,
+                                json={
+                                    "source_code": code,
+                                    "language_id": lang_id,
+                                    "stdin": str(tc.get("stdin", "")),
+                                },
+                            )
+                            res.raise_for_status()
+                            j_data = res.json()
+                            status_id = (j_data.get("status") or {}).get("id")
+                            actual_out = str(j_data.get("stdout") or "").strip()
+                            expected_out = str(tc.get("expected_stdout", "")).strip()
+                            case_ok = status_id == 3 and actual_out == expected_out
+                            if case_ok:
+                                passed_count += 1
+                            # Never expose hidden stdin or expected_stdout to the student
+                            case_results.append({"case_index": idx, "passed": case_ok})
+                        awarded = round((passed_count / len(hidden_cases)) * float(q.marks), 2)
+                        eval_info = {
+                            "execution_status": "executed",
+                            "total_cases": len(hidden_cases),
+                            "passed_cases": passed_count,
+                            "case_results": case_results,
+                        }
+                    else:
+                        res = client.post(
+                            f"{settings.judge0_api_url.rstrip('/')}/submissions?base64_encoded=false&wait=true",
+                            headers=headers,
+                            json={"source_code": code, "language_id": lang_id},
+                        )
+                        res.raise_for_status()
+                        j_data = res.json()
+                        status_id = (j_data.get("status") or {}).get("id")
+                        passed = status_id == 3  # Accepted
+                        awarded = q.marks if passed else 0.0
+                        eval_info = {
+                            "execution_status": "executed",
+                            "judge0_status": j_data.get("status"),
+                            "stdout": j_data.get("stdout"),
+                            "stderr": j_data.get("stderr") or j_data.get("compile_output"),
+                            "time": j_data.get("time"),
+                        }
             except httpx.HTTPError as exc:
                 eval_info = {"execution_status": "runner_error", "error": str(exc)}
 
@@ -570,10 +612,19 @@ def evaluate_drive_eligibility(
         }
 
     criteria = rule.criteria or {}
+    # AUD-002: Eligibility reads ONLY college-verified academic records; never student self-entries.
     academic = db.scalar(
-        select(AcademicRecord)
-        .where(AcademicRecord.student_id == student.id, AcademicRecord.is_current.is_(True))
-    ) or db.scalar(select(AcademicRecord).where(AcademicRecord.student_id == student.id))
+        select(AcademicRecord).where(
+            AcademicRecord.student_id == student.id,
+            AcademicRecord.is_current.is_(True),
+            AcademicRecord.verification_status == "verified",
+        )
+    ) or db.scalar(
+        select(AcademicRecord).where(
+            AcademicRecord.student_id == student.id,
+            AcademicRecord.verification_status == "verified",
+        )
+    )
 
     reason_codes: list[str] = []
     rule_results: list[dict[str, Any]] = []
@@ -584,8 +635,17 @@ def evaluate_drive_eligibility(
     if min_cgpa is not None:
         if academic is None:
             missing_data = True
-            reason_codes.append("ACADEMIC_DATA_MISSING")
-            rule_results.append({"rule": "min_cgpa", "expected": min_cgpa, "actual": None, "passed": False})
+            reason_codes.append("MISSING_DATA:cgpa")
+            rule_results.append(
+                {
+                    "rule": "min_cgpa",
+                    "expected": min_cgpa,
+                    "actual": None,
+                    "passed": False,
+                    "reason_code": "MISSING_DATA",
+                    "missing_field": "cgpa",
+                }
+            )
         else:
             passed = academic.score >= float(min_cgpa)
             if not passed:
@@ -659,8 +719,8 @@ def evaluate_drive_eligibility(
     )
     if appeal and appeal.review_status == "approved":
         status = "eligible"
-    elif missing_data and not any(c != "ACADEMIC_DATA_MISSING" for c in reason_codes):
-        status = "pending_review"
+    elif missing_data and not any(not c.startswith("MISSING_DATA") for c in reason_codes):
+        status = "undetermined"
     elif reason_codes:
         status = "not_eligible"
     else:

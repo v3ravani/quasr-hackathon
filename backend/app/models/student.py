@@ -74,6 +74,11 @@ class AcademicRecord(Base):
     is_current: Mapped[bool] = mapped_column(Boolean, nullable=False, default=False)
     active_backlogs: Mapped[int] = mapped_column(Integer, nullable=False, default=0)
     record_source: Mapped[str] = mapped_column(String(32), nullable=False, default="student")
+    verification_status: Mapped[str] = mapped_column(String(32), nullable=False, default="pending")
+    verified_by: Mapped[str | None] = mapped_column(
+        String(36), ForeignKey("users.id", ondelete="SET NULL"), nullable=True
+    )
+    verified_at: Mapped[datetime | None] = mapped_column(DateTime(timezone=True), nullable=True)
     created_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), default=_utcnow)
 
 
