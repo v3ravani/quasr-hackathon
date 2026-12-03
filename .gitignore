@@ -21,6 +21,7 @@ node_modules/
 out/
 coverage/
 .turbo/
+.netlify/
 
 # OS / IDE
 .DS_Store

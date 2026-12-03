@@ -4,10 +4,11 @@ Centralizes database, CORS, session cookie, CSRF, and rate-limit settings so
 security-sensitive defaults are consistent across all backend modules.
 """
 
+import os
 from functools import lru_cache
 from typing import Literal
 
-from pydantic import field_validator
+from pydantic import field_validator, model_validator
 from pydantic_settings import BaseSettings, SettingsConfigDict
 
 
@@ -73,6 +74,16 @@ class Settings(BaseSettings):
         if not value or not value.strip():
             raise ValueError("DATABASE_URL must not be empty")
         return value.strip()
+
+    @model_validator(mode="after")
+    def apply_vercel_tmp_paths(self) -> "Settings":
+        """Use writable /tmp storage when running in Vercel serverless."""
+        if os.environ.get("VERCEL") == "1":
+            if self.database_url == "sqlite:///./placement_platform.db":
+                self.database_url = "sqlite:////tmp/placement_platform.db"
+            if self.upload_dir == "./uploads":
+                self.upload_dir = "/tmp/uploads"
+        return self
 
     @property
     def cors_origin_list(self) -> list[str]:
