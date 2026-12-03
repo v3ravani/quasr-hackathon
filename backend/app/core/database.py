@@ -56,8 +56,15 @@ def ensure_sqlite_audit_triggers(target: Engine | Any) -> None:
 def build_engine(database_url: str | None = None) -> Engine:
     """Create a configured SQLAlchemy engine."""
     url = database_url or get_settings().database_url
+    if url.startswith("postgres://"):
+        url = "postgresql+psycopg://" + url[len("postgres://") :]
+    elif url.startswith("postgresql://") and "+psycopg" not in url:
+        url = "postgresql+psycopg://" + url[len("postgresql://") :]
     connect_args = {"check_same_thread": False} if url.startswith("sqlite") else {}
-    engine = create_engine(url, connect_args=connect_args, future=True)
+    engine_kwargs: dict[str, Any] = {"connect_args": connect_args, "future": True}
+    if not url.startswith("sqlite"):
+        engine_kwargs["pool_pre_ping"] = True
+    engine = create_engine(url, **engine_kwargs)
     if url.startswith("sqlite"):
         _configure_sqlite_engine(engine)
     return engine

@@ -30,10 +30,11 @@ def _bootstrap_runtime_db() -> None:
     global _db_bootstrapped
     if _db_bootstrapped:
         return
-    if os.environ.get("VERCEL") == "1" and settings.database_url.startswith("sqlite:////tmp/"):
+    if os.environ.get("VERCEL") == "1":
         os.makedirs(settings.upload_dir, exist_ok=True)
         Base.metadata.create_all(bind=engine)
-        ensure_sqlite_audit_triggers(engine)
+        if settings.database_url.startswith("sqlite"):
+            ensure_sqlite_audit_triggers(engine)
     if settings.app_env.lower() == "development" or os.environ.get("VERCEL") == "1":
         db = SessionLocal()
         try:
