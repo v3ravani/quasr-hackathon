@@ -255,8 +255,24 @@ All student queries must be scoped to the authenticated college tenant.
 | POST | `/drives/{id}/notify` | Send drive notifications |
 | GET | `/company-invitations` | List bulk company invitation templates and history |
 | POST | `/company-invitations` | Send bulk company invitations from template |
+| GET | `/email-templates` | List reusable company outreach email templates |
+| POST | `/email-templates` | Create outreach email template |
+| GET | `/calendar` | List college placement calendar events |
+| POST | `/calendar` | Create or propose placement calendar event (with clash check) |
+| POST | `/calendar/{id}/approve` | Approve proposed calendar slot |
+| POST | `/drives/{id}/rules/preview` | Preview cohort impact of draft eligibility rules |
+| GET | `/interventions` | List cohort training interventions |
+| POST | `/interventions` | Create cohort training intervention with baseline snapshot |
+| GET | `/interventions/{id}/impact` | Compute before/after intervention impact report |
+| GET | `/mock-drives/questions` | List institutional mock-drive question bank |
+| POST | `/mock-drives/questions` | Create or version mock-drive question |
+| POST | `/mock-drives/questions/generate` | Generate AI interview questions (enters `pending_approval`) |
+| POST | `/mock-drives/questions/{id}/approve` | Approve or reject AI-generated question |
+| GET | `/recruiter-access` | List recruiter discovery access grants |
+| POST | `/recruiter-access` | Grant scoped recruiter discovery access |
+| DELETE | `/recruiter-access/{id}` | Revoke recruiter discovery access |
 
-### Industry Intelligence
+### Industry Intelligence & AI Approval Queue
 
 | Method | Endpoint | Purpose |
 |---|---|---|
@@ -264,6 +280,8 @@ All student queries must be scoped to the authenticated college tenant.
 | POST | `/intelligence/placement-prediction` | Generate placement insights |
 | GET | `/intelligence/reports` | View intelligence reports |
 | GET | `/intelligence/runs/{id}` | View agent execution status |
+| GET | `/ai-queue` | List pending AI recommendations & agent outputs |
+| POST | `/ai-queue/{id}/review` | Approve, edit, or reject AI recommendation |
 
 ## 7. Company APIs
 

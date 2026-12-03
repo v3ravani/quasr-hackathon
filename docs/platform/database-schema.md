@@ -1029,3 +1029,29 @@ The database implementation is complete when:
 12. Audit events are recorded.
 13. Alembic migrations are version-controlled and tested.
 14. Database backup and retention requirements are documented.
+
+---
+
+## 20. Stage 4 College Platform Tables (Planned — Pending Approval)
+
+All tables below reuse existing `colleges`, `departments`, `batches`, `student_profiles`, `skills`, `companies`, `placement_drives`, `assessments`, `assessment_questions`, `agent_runs`, `recommendations`, and `audit_logs` without duplication.
+
+### 20.1 `cohort_interventions` & `intervention_participants`
+- `cohort_interventions`: `id`, `college_id` (FK), `department_id` (nullable FK), `batch_id` (nullable FK), `skill_id` (FK → `skills`), `title`, `description`, `baseline_verified_pct`, `baseline_avg_score`, `status` (`planned`, `active`, `completed`), `created_by`, `created_at`, `completed_at`.
+- `intervention_participants`: `id`, `intervention_id` (FK), `student_id` (FK → `student_profiles`), `status` (`assigned`, `in_progress`, `completed`), `post_score`, `updated_at`.
+
+### 20.2 `industry_jd_sources` & `industry_job_descriptions`
+- `industry_jd_sources`: `id`, `college_id` (nullable FK), `name`, `source_type` (`internal_job`, `partner_feed`, `officer_upload`), `is_active`, `last_collected_at`.
+- `industry_job_descriptions`: `id`, `source_id` (FK), `company_name`, `title`, `role_category`, `raw_text`, `extracted_required_skills` (JSON), `extracted_preferred_skills` (JSON), `content_hash` (unique SHA-256), `collected_at`, `review_status` (`pending_review`, `approved`).
+
+### 20.3 `placement_predictions`
+- `id`, `college_id` (FK), `batch_id` (FK), `student_id` (nullable FK for cohort vs individual support item), `horizon_days`, `predicted_rate_or_score`, `confidence_score`, `data_completeness_pct`, `is_insufficient_data` (Boolean), `contributing_factors` (JSON), `model_version`, `agent_run_id` (FK → `agent_runs`), `review_status` (`pending_review`, `approved`, `dismissed`), `reviewed_by`, `reviewed_at`, `created_at`.
+
+### 20.4 `email_templates`, `outreach_campaigns` & `outreach_recipients`
+- `email_templates`: `id`, `college_id` (FK), `name`, `subject_template`, `body_template`, `variables` (JSON), `created_by`, `updated_at`.
+- `outreach_campaigns`: `id`, `college_id` (FK), `template_id` (FK), `name`, `status` (`draft`, `queued`, `sending`, `completed`, `partial_failure`), `total_recipients`, `sent_count`, `failed_count`, `created_by`, `confirmed_at`.
+- `outreach_recipients`: `id`, `campaign_id` (FK), `company_id` (nullable FK), `recipient_email`, `rendered_subject`, `status` (`queued`, `sent`, `delivered`, `bounced`, `failed`, `replied`), `provider_message_id`, `error_message`, `attempts`, `last_attempt_at`.
+
+### 20.5 `calendar_events` & `report_snapshots`
+- `calendar_events`: `id`, `college_id` (FK), `drive_id` (nullable FK → `placement_drives`), `batch_id` (nullable FK), `event_type` (`company_visit`, `ppt`, `deadline`, `assessment`, `interview`, `offer_release`), `title`, `location_or_room`, `coordinator_id` (nullable FK → `users`), `start_at`, `end_at`, `status` (`proposed`, `pending_approval`, `confirmed`, `rescheduled`, `cancelled`), `created_by`, `approved_by`.
+- `report_snapshots`: `id`, `college_id` (FK), `report_type`, `filters` (JSON), `summary_metrics` (JSON), `generated_by`, `generated_at`.

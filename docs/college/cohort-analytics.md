@@ -311,3 +311,18 @@ Analytics should update when relevant student, assessment or verification record
 8. Analytics reflect actual platform data.
 9. Visualisations remain readable and useful.
 10. No institution can access another institution's analytics.
+
+---
+
+## 16. Stage 4 Extension: Cohort Interventions & Report Snapshots
+
+### 16.1 Closed-Loop Intervention Workflow
+1. Officer identifies a cohort-level gap (e.g., 60% of CSE Batch 2027 lacking verified SQL).
+2. Inspects affected student list (`GET /api/v1/college/analytics/skill-gaps?skill=sql&batch_id=...`) and mock assessment scores.
+3. Creates a `cohort_interventions` record (`POST /api/v1/college/interventions`) capturing a **baseline snapshot** (`baseline_verified_pct`, `baseline_avg_score`, target `batch_id`/`student_ids[]`, target `skill_id`).
+4. Tracks student participation (`intervention_participants`: `assigned` → `in_progress` → `completed`).
+5. Generates a follow-up **Before/After Comparison Report** (`GET /api/v1/college/interventions/{id}/impact`) comparing `baseline_verified_pct` vs current verified coverage and mock assessment score delta.
+
+### 16.2 Report Snapshots & Exports (PDF / Excel / CSV)
+- Every generated institutional report (`skill_coverage`, `mock_scores`, `weak_topics`, `intervention_impact`, `placement_outcomes`, `naac_nirf`) can be saved as an immutable `report_snapshots` record (`filters`, `generated_by`, `generated_at`, `summary_metrics`).
+- Exports support **PDF** (PyMuPDF / ReportLab institutional template) and **Excel/CSV** (`openpyxl` / CSV streaming) with permission checks and `audit_logs` tracking.

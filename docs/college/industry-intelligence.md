@@ -350,3 +350,16 @@ Predictions must never automatically determine student eligibility or placement 
 10. Authorised staff can review and approve recommendations.
 11. AI predictions cannot independently make consequential placement decisions.
 12. All analysis respects tenant isolation and privacy rules.
+
+---
+
+## 13. Stage 4 Extension: JD Source Ingestion, Deduplication & Reproducible Gap Math
+
+- **Authorized Sources (`industry_jd_sources`):** Only approved internal `job_openings`, partner-submitted JDs, and officer-uploaded/approved JD feeds are ingested. Never claims to scrape the entire internet.
+- **Deduplication (`industry_job_descriptions`):** Compute a SHA-256 content hash (`content_hash`) over normalized `(company_name, title, description)` + `source_id` so duplicate JDs do not inflate demand frequencies.
+- **Reproducible Quantitative Comparison:**
+  - `demand_pct(skill, window) = count(distinct active JDs in window requiring skill) / count(distinct active JDs in window) * 100`
+  - `verified_coverage_pct(skill, cohort) = count(students in cohort with student_skills.status == 'verified') / count(students in cohort) * 100`
+  - `gap_score = demand_pct - verified_coverage_pct`
+- **Confidence & Coverage:** Every insight displays `jd_sample_size`, `source_count`, `window_days` (`30d`, `90d`, `180d`), and `last_collected_at`.
+- **Governance:** See `docs/college/ai-approval-and-governance.md` and `docs/college/predictive-placement-analytics.md`.

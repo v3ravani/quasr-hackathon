@@ -99,12 +99,20 @@ class AssessmentQuestion(Base):
         nullable=False,
         index=True,
     )
+    college_id: Mapped[str | None] = mapped_column(
+        String(36),
+        ForeignKey("colleges.id", ondelete="CASCADE"),
+        nullable=True,
+        index=True,
+    )
     question_type: Mapped[str] = mapped_column(String(32), nullable=False)
     topic: Mapped[str] = mapped_column(String(120), nullable=False, default="General")
     difficulty: Mapped[str] = mapped_column(String(32), nullable=False, default="medium")
     question_data: Mapped[dict[str, object]] = mapped_column(JSON, nullable=False)
     marks: Mapped[float] = mapped_column(Float, nullable=False, default=1.0)
     sequence_order: Mapped[int] = mapped_column(Integer, nullable=False, default=1)
+    review_status: Mapped[str] = mapped_column(String(32), nullable=False, default="approved")
+    version: Mapped[int] = mapped_column(Integer, nullable=False, default=1)
 
 
 class AssessmentAttempt(Base):

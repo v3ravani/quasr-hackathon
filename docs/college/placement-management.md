@@ -403,3 +403,16 @@ Avoid excessive cards, gradients, decorative dashboards and unnecessary animatio
 10. Offers and joining outcomes are recorded separately.
 11. Historical decisions remain auditable.
 12. All recruitment data respects tenant and role restrictions.
+
+---
+
+## 18. Stage 4 Extension: Central Calendar, Slot Proposals & Clash Detection
+
+- **Unified Calendar (`calendar_events`):** Tracks `company_visit`, `ppt` (pre-placement talk), `application_deadline`, `assessment`, `interview`, and `offer_release` scoped to `college_id`.
+- **Event States:** `proposed` → `pending_approval` → `confirmed` | `rescheduled` | `cancelled`.
+- **Automated Scheduling Proposal Workflow:**
+  1. Officer pastes/imports a company availability email (or uses manual entry when email integration is unavailable).
+  2. AI extracts `proposed_start`, `proposed_end`, `event_type`, and `uncertainty_flags` (`agent_runs` + `recommendations`).
+  3. Deterministic **Clash Detection Engine** checks existing `confirmed` `calendar_events` for overlapping `college_id` rooms/halls, coordinator staff, or target `batch_id` student cohorts.
+  4. System proposes conflict-free slots; **only TPO approval** (`POST /api/v1/college/calendar/{id}/approve`) confirms and notifies students/staff/company contacts.
+- **Cross-Reference:** See `docs/college/eligibility-management.md` and `docs/college/recruiter-candidate-discovery.md`.
