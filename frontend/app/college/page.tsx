@@ -147,14 +147,14 @@ export default function CollegeDashboardPage() {
             </Select>
             <Link
               href="/college/ai-queue"
-              className="inline-flex h-9 items-center gap-1.5 rounded-lg border border-violet-200 bg-violet-50 px-3 text-xs font-semibold text-violet-700 hover:bg-violet-100"
+              className="inline-flex h-10 items-center gap-1.5 rounded-lg border border-violet-200 bg-violet-50 px-3.5 text-xs font-semibold text-violet-700 transition-all duration-150 hover:bg-violet-100 active:scale-[0.98]"
             >
               <Sparkles className="h-3.5 w-3.5" />
               AI Insights
             </Link>
             <Link
               href="/college/reports"
-              className="inline-flex h-9 items-center gap-2 rounded-lg bg-accent px-4 text-xs font-medium text-white shadow-sm hover:bg-accent-hover"
+              className="inline-flex h-10 items-center gap-2 rounded-lg bg-accent px-4 text-xs font-medium text-white shadow-sm transition-all duration-150 hover:bg-accent-hover active:scale-[0.98]"
             >
               <FileBarChart2 className="h-4 w-4" />
               Generate Institutional Report
@@ -179,8 +179,11 @@ export default function CollegeDashboardPage() {
         {!loading && !error ? (
           <>
             {/* Row 1: 4 Institutional KPI Cards with Sparklines */}
-            <div className="grid gap-4 sm:grid-cols-2 xl:grid-cols-4">
-              <Card className="border-blue-100 bg-gradient-to-br from-blue-50/60 to-surface">
+            <div
+              className="animate-fade-up grid gap-4 sm:grid-cols-2 xl:grid-cols-4"
+              style={{ animationDelay: "40ms" }}
+            >
+              <Card className="border-blue-100/90 bg-gradient-to-br from-blue-50/70 to-surface transition-all duration-200 hover:-translate-y-0.5 hover:shadow-card-hover">
                 <CardContent className="flex items-center justify-between gap-3 py-4">
                   <div className="space-y-1">
                     <div className="flex items-center gap-2">

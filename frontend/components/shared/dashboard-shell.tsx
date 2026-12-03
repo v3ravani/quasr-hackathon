@@ -3,7 +3,7 @@
 import * as React from "react";
 import Link from "next/link";
 import { usePathname, useRouter } from "next/navigation";
-import { Bell, LogOut, Menu, Search, X } from "lucide-react";
+import { Bell, GraduationCap, LogOut, Menu, Search, X } from "lucide-react";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { useAuth } from "@/context/auth-context";
@@ -75,18 +75,21 @@ export function DashboardShell({
     .toUpperCase();
 
   return (
-    <div className="min-h-screen bg-background text-ink">
+    <div className="min-h-[100dvh] bg-background text-ink">
       {/* Mobile Header */}
-      <header className="flex h-14 items-center justify-between border-b border-border bg-surface px-4 lg:hidden">
-        <Link href="/" className="text-sm font-semibold text-ink">
-          {portalTitle}
+      <header className="sticky top-0 z-20 flex h-14 items-center justify-between border-b border-slate-200/80 bg-white/85 px-4 backdrop-blur-md lg:hidden">
+        <Link href="/" className="flex items-center gap-2 text-sm font-semibold text-ink">
+          <span className="flex h-7 w-7 items-center justify-center rounded-lg bg-accent text-white shadow-sm">
+            <GraduationCap className="h-4 w-4" />
+          </span>
+          <span>{portalTitle}</span>
         </Link>
         <button
           type="button"
           aria-label={mobileOpen ? "Close navigation menu" : "Open navigation menu"}
           aria-expanded={mobileOpen}
           onClick={() => setMobileOpen((prev) => !prev)}
-          className="rounded-md border border-border p-1.5 text-ink hover:bg-subtle"
+          className="flex h-11 w-11 cursor-pointer items-center justify-center rounded-lg border border-slate-200 bg-white text-ink transition-colors hover:bg-slate-50"
         >
           {mobileOpen ? <X className="h-4 w-4" /> : <Menu className="h-4 w-4" />}
         </button>
@@ -104,13 +107,13 @@ export function DashboardShell({
         {/* Sidebar */}
         <aside
           className={cn(
-            "fixed inset-y-0 left-0 z-30 flex w-64 flex-col border-r border-border bg-surface lg:static lg:min-h-screen",
-            mobileOpen ? "flex" : "hidden lg:flex"
+            "fixed inset-y-0 left-0 z-30 flex w-64 flex-col border-r border-slate-200/80 bg-surface lg:sticky lg:top-0 lg:h-[100dvh]",
+            mobileOpen ? "flex shadow-xl lg:shadow-none" : "hidden lg:flex"
           )}
         >
-          <div className="flex h-14 items-center gap-2.5 border-b border-border px-5">
-            <span className="flex h-7 w-7 items-center justify-center rounded-lg bg-accent text-xs font-bold text-white shadow-sm">
-              P
+          <div className="flex h-14 shrink-0 items-center gap-2.5 border-b border-slate-200/70 px-5">
+            <span className="flex h-8 w-8 items-center justify-center rounded-lg bg-gradient-to-br from-blue-600 to-indigo-600 text-white shadow-sm">
+              <GraduationCap className="h-4 w-4" />
             </span>
             <Link href="/" className="text-sm font-semibold leading-tight tracking-tight text-ink">
               Agentic Placement
@@ -120,7 +123,7 @@ export function DashboardShell({
 
           <nav
             aria-label={`${portalTitle} navigation`}
-            className="flex-1 space-y-1 overflow-y-auto p-3"
+            className="flex-1 space-y-0.5 overflow-y-auto p-3"
           >
             {navItems.map((item) => {
               const active = pathname === item.href;
@@ -130,14 +133,25 @@ export function DashboardShell({
                   href={item.href}
                   onClick={() => setMobileOpen(false)}
                   className={cn(
-                    "flex items-center gap-2.5 rounded-lg px-3 py-2 text-sm transition-colors",
+                    "group relative flex min-h-[40px] items-center gap-2.5 rounded-lg px-3 py-2 text-sm transition-all duration-150",
                     active
-                      ? "bg-accent-soft font-semibold text-accent"
-                      : "text-ink-secondary hover:bg-subtle hover:text-ink"
+                      ? "bg-blue-50/90 font-semibold text-accent shadow-[inset_0_0_0_1px_rgba(37,99,235,0.12)]"
+                      : "text-ink-secondary hover:bg-slate-100/80 hover:text-ink"
                   )}
                 >
+                  {active ? (
+                    <span
+                      aria-hidden="true"
+                      className="absolute left-0 top-2 bottom-2 w-1 rounded-r-full bg-accent"
+                    />
+                  ) : null}
                   {item.icon ? (
-                    <span className={cn("shrink-0", active ? "text-accent" : "text-muted")}>
+                    <span
+                      className={cn(
+                        "shrink-0 transition-colors",
+                        active ? "text-accent" : "text-muted group-hover:text-ink-secondary"
+                      )}
+                    >
                       {item.icon}
                     </span>
                   ) : null}
@@ -161,7 +175,7 @@ export function DashboardShell({
 
         {/* Main Content */}
         <div className="flex min-w-0 flex-1 flex-col">
-          <header className="hidden h-14 items-center justify-between gap-4 border-b border-border bg-surface px-6 lg:flex">
+          <header className="sticky top-0 z-20 hidden h-14 items-center justify-between gap-4 border-b border-slate-200/80 bg-white/85 px-6 backdrop-blur-md lg:flex">
             {onSearchSubmit ? (
               <form onSubmit={handleSearch} className="relative w-full max-w-md">
                 <Search className="pointer-events-none absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-muted" />
@@ -171,7 +185,7 @@ export function DashboardShell({
                   onChange={(e) => setSearchQuery(e.target.value)}
                   placeholder={searchPlaceholder || "Search companies, skills, or opportunities..."}
                   aria-label="Search workspace"
-                  className="h-9 w-full rounded-lg border border-border bg-background pl-9 pr-3 text-xs text-ink placeholder:text-muted focus:border-accent focus:outline-none focus:ring-2 focus:ring-accent/15"
+                  className="h-9 w-full rounded-lg border border-slate-200 bg-slate-50/70 pl-9 pr-3 text-xs text-ink placeholder:text-muted transition-colors focus:border-accent focus:bg-white focus:outline-none focus:ring-2 focus:ring-accent/15"
                 />
               </form>
             ) : (
@@ -184,11 +198,11 @@ export function DashboardShell({
                   type="button"
                   aria-label="Notifications"
                   onClick={() => setNotifOpen((prev) => !prev)}
-                  className="relative flex h-9 w-9 items-center justify-center rounded-lg border border-border bg-background text-ink-secondary hover:bg-subtle hover:text-ink"
+                  className="relative flex h-10 w-10 cursor-pointer items-center justify-center rounded-lg border border-slate-200 bg-white text-ink-secondary shadow-sm transition-colors hover:bg-slate-50 hover:text-ink"
                 >
                   <Bell className="h-4 w-4" />
                   {notifications.length > 0 ? (
-                    <span className="absolute -right-1 -top-1 flex h-4 min-w-[16px] items-center justify-center rounded-full bg-danger px-1 text-[10px] font-semibold text-white">
+                    <span className="absolute -right-1 -top-1 flex h-4 min-w-[16px] items-center justify-center rounded-full bg-rose-600 px-1 text-[10px] font-semibold text-white tabular-nums">
                       {notifications.length}
                     </span>
                   ) : null}

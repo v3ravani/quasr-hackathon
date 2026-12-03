@@ -6,10 +6,18 @@ export function LoadingState({ label = "Loading..." }: { label?: string }) {
     <div
       role="status"
       aria-live="polite"
-      className="flex items-center gap-2.5 rounded-lg border border-border bg-surface px-4 py-6 text-sm text-muted"
+      className="space-y-4 rounded-xl border border-slate-200/80 bg-surface p-6 shadow-card"
     >
-      <Loader2 className="h-4 w-4 animate-spin text-accent" />
-      <span>{label}</span>
+      <div className="flex items-center gap-2.5 text-sm text-muted">
+        <Loader2 className="h-4 w-4 animate-spin text-accent" />
+        <span>{label}</span>
+      </div>
+      <div className="grid grid-cols-1 gap-3 sm:grid-cols-3">
+        <div className="skeleton-shimmer h-20 rounded-lg" />
+        <div className="skeleton-shimmer h-20 rounded-lg" />
+        <div className="skeleton-shimmer h-20 rounded-lg" />
+      </div>
+      <div className="skeleton-shimmer h-36 rounded-lg" />
     </div>
   );
 }

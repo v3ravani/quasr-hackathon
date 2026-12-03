@@ -2,6 +2,7 @@
 
 import * as React from "react";
 import Link from "next/link";
+import { GraduationCap } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
 import { Input, Select } from "@/components/ui/input";
@@ -43,17 +44,17 @@ export default function RegisterPage() {
   };
 
   return (
-    <div className="flex min-h-screen flex-col items-center justify-center bg-background p-4 sm:p-6">
-      <div className="mb-6 flex items-center gap-2.5">
-        <span className="flex h-8 w-8 items-center justify-center rounded-md bg-accent text-sm font-semibold text-white">
-          P
+    <div className="flex min-h-[100dvh] flex-col items-center justify-center bg-gradient-to-b from-white via-[#F8FAFF] to-[#F7F9FC] p-4 sm:p-6">
+      <Link href="/" className="mb-6 flex items-center gap-2.5">
+        <span className="flex h-9 w-9 items-center justify-center rounded-xl bg-gradient-to-br from-blue-600 to-indigo-600 text-white shadow-sm">
+          <GraduationCap className="h-5 w-5" />
         </span>
-        <span className="text-base font-semibold tracking-tight text-ink">
+        <span className="text-base font-bold tracking-tight text-ink">
           Agentic Placement Intelligence
         </span>
-      </div>
+      </Link>
 
-      <Card className="w-full max-w-md">
+      <Card className="animate-fade-up w-full max-w-md">
         <CardHeader>
           <CardTitle>Create Account</CardTitle>
           <CardDescription>

@@ -140,8 +140,15 @@ export default function StudentOverviewPage() {
         {!loading && !error && overview ? (
           <>
             {/* Row 1: Hero Profile Summary + GitHub Integration Card */}
-            <div className="grid gap-4 lg:grid-cols-12">
-              <Card className="lg:col-span-8">
+            <div
+              className="animate-fade-up grid gap-5 lg:grid-cols-12"
+              style={{ animationDelay: "40ms" }}
+            >
+              <Card className="relative overflow-hidden lg:col-span-8">
+                <div
+                  aria-hidden="true"
+                  className="h-1 w-full bg-gradient-to-r from-blue-600 via-sky-500 to-emerald-500"
+                />
                 <CardContent className="flex flex-col gap-5 py-5 xl:flex-row xl:items-center xl:justify-between">
                   <div className="flex items-center gap-4">
                     <span className="flex h-16 w-16 shrink-0 items-center justify-center rounded-full bg-gradient-to-br from-blue-600 to-indigo-600 text-lg font-bold text-white shadow-sm">
@@ -207,7 +214,7 @@ export default function StudentOverviewPage() {
               <Card
                 className={
                   github.connected
-                    ? "border-emerald-200 bg-emerald-50/70 lg:col-span-4"
+                    ? "border-emerald-200/80 bg-gradient-to-br from-emerald-50/80 via-white to-emerald-50/40 lg:col-span-4"
                     : "lg:col-span-4"
                 }
               >
@@ -245,7 +252,10 @@ export default function StudentOverviewPage() {
             </div>
 
             {/* Row 2: Skills Overview, Placement Readiness, Top Company Matches */}
-            <div className="grid gap-4 lg:grid-cols-12">
+            <div
+              className="animate-fade-up grid gap-5 lg:grid-cols-12"
+              style={{ animationDelay: "90ms" }}
+            >
               <Card className="lg:col-span-4">
                 <CardHeader className="flex flex-row items-center justify-between pb-3">
                   <CardTitle>Skills Overview</CardTitle>
@@ -256,7 +266,7 @@ export default function StudentOverviewPage() {
                 <CardContent className="grid grid-cols-3 gap-2.5">
                   <Link
                     href="/student/skills"
-                    className="rounded-xl border border-emerald-200 bg-emerald-50 p-3 transition-shadow hover:shadow-sm"
+                    className="rounded-xl border border-emerald-200/80 bg-emerald-50/80 p-3 transition-all duration-150 hover:-translate-y-0.5 hover:shadow-sm"
                   >
                     <span className="mb-2 inline-flex h-7 w-7 items-center justify-center rounded-full bg-emerald-600 text-white">
                       <Check className="h-3.5 w-3.5" />
@@ -269,7 +279,7 @@ export default function StudentOverviewPage() {
                   </Link>
                   <Link
                     href="/student/skills"
-                    className="rounded-xl border border-blue-200 bg-blue-50 p-3 transition-shadow hover:shadow-sm"
+                    className="rounded-xl border border-blue-200/80 bg-blue-50/80 p-3 transition-all duration-150 hover:-translate-y-0.5 hover:shadow-sm"
                   >
                     <span className="mb-2 inline-flex h-7 w-7 items-center justify-center rounded-full bg-accent text-white">
                       <Star className="h-3.5 w-3.5" />
@@ -282,7 +292,7 @@ export default function StudentOverviewPage() {
                   </Link>
                   <Link
                     href="/student/skills"
-                    className="rounded-xl border border-red-200 bg-red-50 p-3 transition-shadow hover:shadow-sm"
+                    className="rounded-xl border border-rose-200/80 bg-rose-50/80 p-3 transition-all duration-150 hover:-translate-y-0.5 hover:shadow-sm"
                   >
                     <span className="mb-2 inline-flex h-7 w-7 items-center justify-center rounded-full bg-red-500 text-white">
                       <Clock className="h-3.5 w-3.5" />
@@ -394,7 +404,10 @@ export default function StudentOverviewPage() {
             </div>
 
             {/* Row 3: Your Skill Gaps, Learning Progress, Upcoming Placement Drives */}
-            <div className="grid gap-4 lg:grid-cols-12">
+            <div
+              className="animate-fade-up grid gap-5 lg:grid-cols-12"
+              style={{ animationDelay: "140ms" }}
+            >
               <Card className="lg:col-span-4">
                 <CardHeader className="flex flex-row items-center justify-between pb-3">
                   <CardTitle>Your Skill Gaps</CardTitle>
