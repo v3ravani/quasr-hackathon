@@ -5,7 +5,7 @@ organization-owned queries must pass through tenant-scoped filters derived
 from `AuthenticatedContext`.
 """
 
-from typing import TypeVar
+from typing import Any, TypeVar
 
 from sqlalchemy import event, select
 from sqlalchemy.orm import ORMExecuteState, Session
