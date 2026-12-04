@@ -1,112 +1,143 @@
 "use client";
 
-import * as React from "react";
-import { V2Banner, V2Button, V2Input, V2Skeleton, V2Tag } from "@/components/v2/primitives";
-import { WorkbenchShell } from "@/components/v2/workbench-shell";
+import React, { useEffect, useState } from "react";
+import { Building2 } from "lucide-react";
 import { companyApi } from "@/services/company-api";
+import { CompanyShell } from "@/components/company/company-shell";
+import { Panel, StatusPill } from "@/components/v2/data-display";
+import { DataTable } from "@/components/v2/pipeline-and-lists";
+import {
+  Banner,
+  PageHeader,
+  Skeleton,
+  Toast,
+} from "@/components/v2/overlays-and-controls";
+
+interface CollegeRelRow {
+  college_id: string;
+  college_name: string;
+  college_code: string;
+  relationship_status: string;
+  grant_id?: string | null;
+  expires_at?: string | null;
+  decision_reason?: string | null;
+}
 
 export default function CompanyCollegesPage() {
-  const [colleges, setColleges] = React.useState<
-    Array<{
-      college_id: string;
-      college_name: string;
-      college_code: string;
-      relationship_status: string;
-      expires_at?: string | null;
-      decision_reason?: string | null;
-    }>
-  >([]);
-  const [loading, setLoading] = React.useState(true);
-  const [note, setNote] = React.useState("");
-  const [toast, setToast] = React.useState<string | null>(null);
-  const [error, setError] = React.useState<string | null>(null);
+  const [rows, setRows] = useState<CollegeRelRow[]>([]);
+  const [loading, setLoading] = useState(true);
+  const [error, setError] = useState<string | null>(null);
+  const [toastMsg, setToastMsg] = useState<string | null>(null);
 
-  const loadAll = React.useCallback(async () => {
+  const load = async () => {
     setLoading(true);
     try {
-      const res = await companyApi.listColleges();
-      setColleges(res.data);
+      setRows((await companyApi.listColleges()).data || []);
     } catch (err) {
       setError(err instanceof Error ? err.message : "Failed to load colleges");
     } finally {
       setLoading(false);
     }
-  }, []);
+  };
 
-  React.useEffect(() => {
-    void loadAll();
-  }, [loadAll]);
+  useEffect(() => {
+    load();
+  }, []);
 
   const handleRequest = async (collegeId: string) => {
     setError(null);
-    setToast(null);
     try {
-      await companyApi.requestCollegeAccess(collegeId, note);
-      setToast("Access request sent to college");
-      await loadAll();
+      await companyApi.requestCollegeAccess(
+        collegeId,
+        "Requesting scoped discovery access for active campus roles."
+      );
+      await load();
+      setToastMsg("Access request sent to college T&P approval queue.");
     } catch (err) {
-      setError(err instanceof Error ? err.message : "Unable to request access");
+      setError(err instanceof Error ? err.message : "Request failed");
     }
   };
 
   return (
-    <WorkbenchShell>
-      <div className="space-y-5">
-        <div className="flex flex-wrap items-center justify-between gap-3">
-          <div>
-            <h1 className="text-xl font-semibold tracking-tight text-v2-ink">Partner colleges</h1>
-            <p className="text-xs text-v2-ink-secondary">
-              Access requests enter the college officer&apos;s Stage 4 approval queue.
-            </p>
-          </div>
-          <V2Input
-            placeholder="Optional note for access requests"
-            value={note}
-            onChange={(e) => setNote(e.target.value)}
-            className="w-64"
-          />
+    <CompanyShell>
+      <PageHeader
+        greeting="Colleges & Access Grants"
+        subtitle="Manage partner college relationships and request scoped candidate discovery access."
+      />
+
+      {error ? (
+        <div className="mb-4">
+          <Banner tone="error" title="Access request error" description={error} />
         </div>
+      ) : null}
 
-        {toast ? <V2Banner tone="viridian" title={toast} message="Awaiting college officer approval." /> : null}
-        {error ? <V2Banner tone="stamp" title="Request blocked" message={error} /> : null}
-        {loading ? <V2Skeleton rows={4} /> : null}
-
-        {!loading ? (
-          <ul className="divide-y divide-v2-border rounded-[2px] border border-v2-border bg-v2-sheet">
-            {colleges.map((c) => (
-              <li key={c.college_id} className="flex flex-wrap items-center justify-between gap-3 px-4 py-3.5">
-                <div className="space-y-0.5">
-                  <div className="flex items-center gap-2">
-                    <span className="text-sm font-semibold text-v2-ink">{c.college_name}</span>
-                    <span className="text-xs text-v2-fog">{c.college_code}</span>
-                    <V2Tag
-                      tone={
-                        c.relationship_status === "approved"
-                          ? "viridian"
-                          : c.relationship_status === "requested"
-                          ? "ochre"
-                          : c.relationship_status === "revoked" || c.relationship_status === "expired"
-                          ? "stamp"
-                          : "neutral"
-                      }
-                    >
-                      {c.relationship_status.replace("_", " ")}
-                    </V2Tag>
+      <Panel title="Partner Colleges" icon={<Building2 className="h-4 w-4" />}>
+        {loading ? (
+          <Skeleton className="h-48" />
+        ) : (
+          <DataTable
+            columns={[
+              {
+                key: "college",
+                header: "College",
+                render: (r: CollegeRelRow) => (
+                  <div>
+                    <p className="font-bold text-[var(--v2-text)]">{r.college_name}</p>
+                    <p className="text-[11px] text-[var(--v2-muted)]">{r.college_code}</p>
                   </div>
-                  {c.decision_reason ? (
-                    <p className="text-xs text-v2-ink-secondary">{c.decision_reason}</p>
-                  ) : null}
-                </div>
-                {c.relationship_status === "not_requested" || c.relationship_status === "expired" ? (
-                  <V2Button variant="secondary" size="sm" onClick={() => void handleRequest(c.college_id)}>
-                    Request access
-                  </V2Button>
-                ) : null}
-              </li>
-            ))}
-          </ul>
-        ) : null}
-      </div>
-    </WorkbenchShell>
+                ),
+              },
+              {
+                key: "status",
+                header: "Grant Status",
+                render: (r: CollegeRelRow) => (
+                  <StatusPill
+                    label={r.relationship_status.replace("_", " ")}
+                    tone={
+                      r.relationship_status === "approved"
+                        ? "green"
+                        : r.relationship_status === "requested"
+                          ? "blue"
+                          : "neutral"
+                    }
+                  />
+                ),
+              },
+              {
+                key: "expiry",
+                header: "Grant Expiry",
+                render: (r: CollegeRelRow) =>
+                  r.expires_at ? new Date(r.expires_at).toLocaleDateString() : "—",
+              },
+              {
+                key: "action",
+                header: "Action",
+                align: "right",
+                render: (r: CollegeRelRow) =>
+                  r.relationship_status === "not_requested" ||
+                  r.relationship_status === "expired" ? (
+                    <button
+                      type="button"
+                      onClick={() => handleRequest(r.college_id)}
+                      className="rounded-lg bg-[var(--v2-primary)] px-3 py-1.5 text-[11px] font-semibold text-white"
+                    >
+                      Request Access
+                    </button>
+                  ) : (
+                    <span className="text-[11px] text-[var(--v2-muted)]">
+                      {r.decision_reason || "Active / Pending"}
+                    </span>
+                  ),
+              },
+            ]}
+            rows={rows}
+            keyExtractor={(r) => r.college_id}
+            emptyMessage="No colleges available."
+          />
+        )}
+      </Panel>
+
+      {toastMsg ? <Toast message={toastMsg} onDismiss={() => setToastMsg(null)} /> : null}
+    </CompanyShell>
   );
 }

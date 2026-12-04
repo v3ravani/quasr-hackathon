@@ -1,117 +1,179 @@
 "use client";
 
-import * as React from "react";
-import { V2Banner, V2Button, V2Input, V2Select, V2Skeleton, V2Tag } from "@/components/v2/primitives";
-import { WorkbenchShell } from "@/components/v2/workbench-shell";
+import React, { useEffect, useState } from "react";
+import { Trash2, UserPlus, Users } from "lucide-react";
 import { companyApi } from "@/services/company-api";
+import { CompanyShell } from "@/components/company/company-shell";
+import { Panel, StatusPill } from "@/components/v2/data-display";
+import { DataTable } from "@/components/v2/pipeline-and-lists";
+import { Banner, PageHeader, Skeleton, Toast } from "@/components/v2/overlays-and-controls";
+
+interface MemberRow {
+  id: string;
+  user_id: string;
+  email: string;
+  full_name: string;
+  role: string;
+  status: string;
+}
 
 export default function CompanyTeamPage() {
-  const [members, setMembers] = React.useState<
-    Array<{ id: string; user_id: string; email: string; full_name: string; role: string; status: string }>
-  >([]);
-  const [loading, setLoading] = React.useState(true);
-  const [email, setEmail] = React.useState("");
-  const [role, setRole] = React.useState("recruiter");
-  const [toast, setToast] = React.useState<string | null>(null);
-  const [error, setError] = React.useState<string | null>(null);
+  const [members, setMembers] = useState<MemberRow[]>([]);
+  const [loading, setLoading] = useState(true);
+  const [email, setEmail] = useState("");
+  const [role, setRole] = useState("recruiter");
+  const [error, setError] = useState<string | null>(null);
+  const [toastMsg, setToastMsg] = useState<string | null>(null);
 
-  const loadAll = React.useCallback(async () => {
+  const load = async () => {
     setLoading(true);
     try {
-      const res = await companyApi.listMembers();
-      setMembers(res.data);
+      setMembers((await companyApi.listMembers()).data || []);
+    } catch (err) {
+      setError(err instanceof Error ? err.message : "Failed to load members");
     } finally {
       setLoading(false);
     }
-  }, []);
+  };
 
-  React.useEffect(() => {
-    void loadAll();
-  }, [loadAll]);
+  useEffect(() => {
+    load();
+  }, []);
 
   const handleInvite = async (e: React.FormEvent) => {
     e.preventDefault();
     setError(null);
-    setToast(null);
+    if (!email.trim()) return;
     try {
-      const res = await companyApi.inviteMember(email, role);
+      await companyApi.inviteMember(email.trim(), role);
       setEmail("");
-      setToast(`Invitation created (token: ${res.data.token})`);
+      setToastMsg("Invitation created with single-use expiring token.");
     } catch (err) {
-      setError(err instanceof Error ? err.message : "Failed to invite member");
+      setError(err instanceof Error ? err.message : "Invite failed");
     }
   };
 
-  const handleRemove = async (id: string) => {
+  const handleRemove = async (memberId: string) => {
     setError(null);
-    setToast(null);
     try {
-      await companyApi.removeMember(id);
-      setToast("Member removed");
-      await loadAll();
+      await companyApi.removeMember(memberId);
+      await load();
+      setToastMsg("Team member removed.");
     } catch (err) {
       setError(err instanceof Error ? err.message : "Cannot remove member");
     }
   };
 
   return (
-    <WorkbenchShell>
-      <div className="space-y-5">
-        <div>
-          <h1 className="text-xl font-semibold tracking-tight text-v2-ink">Team &amp; invitations</h1>
-          <p className="text-xs text-v2-ink-secondary">
-            Manage recruiters, hiring managers, and viewers. The last company admin cannot be removed.
-          </p>
+    <CompanyShell>
+      <PageHeader
+        greeting="Team & Permissions"
+        subtitle="Manage recruiters, company admins, and viewers. The last owner cannot be removed."
+      />
+
+      {error ? (
+        <div className="mb-4">
+          <Banner tone="error" title="Team action blocked" description={error} />
         </div>
+      ) : null}
 
-        {toast ? <V2Banner tone="viridian" title={toast} message="Single-use expiring invitation token generated." /> : null}
-        {error ? <V2Banner tone="stamp" title="Team action failed" message={error} /> : null}
+      <div className="grid grid-cols-1 gap-6 lg:grid-cols-3">
+        <Panel title="Invite Member" icon={<UserPlus className="h-4 w-4" />}>
+          <form onSubmit={handleInvite} className="space-y-3">
+            <div>
+              <label className="mb-1 block text-xs font-semibold text-[var(--v2-text)]">
+                Work Email
+              </label>
+              <input
+                type="email"
+                value={email}
+                onChange={(e) => setEmail(e.target.value)}
+                placeholder="colleague@company.io"
+                className="w-full rounded-[10px] border border-[var(--v2-line)] px-3 py-2 text-xs"
+              />
+            </div>
+            <div>
+              <label className="mb-1 block text-xs font-semibold text-[var(--v2-text)]">
+                Role
+              </label>
+              <select
+                value={role}
+                onChange={(e) => setRole(e.target.value)}
+                className="w-full rounded-[10px] border border-[var(--v2-line)] px-3 py-2 text-xs"
+              >
+                <option value="company_admin">Company Admin</option>
+                <option value="recruiter">Recruiter</option>
+                <option value="viewer">Viewer</option>
+              </select>
+            </div>
+            <button
+              type="submit"
+              className="min-h-[40px] w-full rounded-[10px] bg-[var(--v2-primary)] px-4 py-2 text-xs font-semibold text-white"
+            >
+              Send Invitation
+            </button>
+          </form>
+        </Panel>
 
-        <form onSubmit={handleInvite} className="flex flex-wrap items-end gap-3 rounded-[2px] border border-v2-border bg-v2-sheet p-4">
-          <div className="space-y-1">
-            <label htmlFor="invite-email" className="block text-xs font-medium text-v2-ink">Work email</label>
-            <V2Input
-              id="invite-email"
-              type="email"
-              required
-              placeholder="recruiter@company.com"
-              value={email}
-              onChange={(e) => setEmail(e.target.value)}
-              className="w-64"
+        <Panel
+          title="Active Team Members"
+          icon={<Users className="h-4 w-4" />}
+          className="lg:col-span-2"
+        >
+          {loading ? (
+            <Skeleton className="h-40" />
+          ) : (
+            <DataTable
+              columns={[
+                {
+                  key: "member",
+                  header: "Member",
+                  render: (m: MemberRow) => (
+                    <div>
+                      <p className="font-bold text-[var(--v2-text)]">{m.full_name}</p>
+                      <p className="text-[11px] text-[var(--v2-muted)]">{m.email}</p>
+                    </div>
+                  ),
+                },
+                {
+                  key: "role",
+                  header: "Role",
+                  render: (m: MemberRow) => <StatusPill label={m.role} tone="blue" />,
+                },
+                {
+                  key: "status",
+                  header: "Status",
+                  render: (m: MemberRow) => (
+                    <StatusPill
+                      label={m.status}
+                      tone={m.status === "active" ? "green" : "neutral"}
+                    />
+                  ),
+                },
+                {
+                  key: "action",
+                  header: "Remove",
+                  align: "right",
+                  render: (m: MemberRow) => (
+                    <button
+                      type="button"
+                      aria-label={`Remove ${m.full_name}`}
+                      onClick={() => handleRemove(m.id)}
+                      className="rounded p-1.5 text-[var(--v2-red)] hover:bg-[var(--v2-red-soft)]"
+                    >
+                      <Trash2 className="h-3.5 w-3.5" />
+                    </button>
+                  ),
+                },
+              ]}
+              rows={members}
+              keyExtractor={(m) => m.id}
             />
-          </div>
-          <div className="space-y-1">
-            <label htmlFor="invite-role" className="block text-xs font-medium text-v2-ink">Role</label>
-            <V2Select id="invite-role" value={role} onChange={(e) => setRole(e.target.value)} className="w-44">
-              <option value="recruiter">Recruiter</option>
-              <option value="hiring_manager">Hiring manager</option>
-              <option value="company_admin">Company admin</option>
-              <option value="company_viewer">Viewer</option>
-            </V2Select>
-          </div>
-          <V2Button type="submit">Send invitation</V2Button>
-        </form>
-
-        {loading ? <V2Skeleton rows={3} /> : null}
-        {!loading ? (
-          <ul className="divide-y divide-v2-border rounded-[2px] border border-v2-border bg-v2-sheet">
-            {members.map((m) => (
-              <li key={m.id} className="flex items-center justify-between gap-3 px-4 py-3 text-xs">
-                <div>
-                  <p className="text-sm font-semibold text-v2-ink">{m.full_name}</p>
-                  <p className="text-v2-ink-secondary">{m.email}</p>
-                </div>
-                <div className="flex items-center gap-2">
-                  <V2Tag tone="neutral">{m.role}</V2Tag>
-                  <V2Button variant="ghost" size="sm" onClick={() => void handleRemove(m.id)}>
-                    Remove
-                  </V2Button>
-                </div>
-              </li>
-            ))}
-          </ul>
-        ) : null}
+          )}
+        </Panel>
       </div>
-    </WorkbenchShell>
+
+      {toastMsg ? <Toast message={toastMsg} onDismiss={() => setToastMsg(null)} /> : null}
+    </CompanyShell>
   );
 }

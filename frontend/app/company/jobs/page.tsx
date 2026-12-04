@@ -1,242 +1,236 @@
 "use client";
 
-import * as React from "react";
-import { V2Banner, V2Button, V2Input, V2Skeleton, V2Tag } from "@/components/v2/primitives";
-import { WorkbenchShell } from "@/components/v2/workbench-shell";
-import { companyApi, type CompanyJob, type CompanyProfileData } from "@/services/company-api";
+import React, { useEffect, useState } from "react";
+import { Briefcase, Plus } from "lucide-react";
+import { companyApi, type CompanyJob } from "@/services/company-api";
+import { CompanyShell } from "@/components/company/company-shell";
+import { Panel, StatusPill } from "@/components/v2/data-display";
+import { DataTable } from "@/components/v2/pipeline-and-lists";
+import {
+  Banner,
+  PageHeader,
+  Skeleton,
+  Toast,
+} from "@/components/v2/overlays-and-controls";
 
 export default function CompanyJobsPage() {
-  const [profile, setProfile] = React.useState<CompanyProfileData | null>(null);
-  const [jobs, setJobs] = React.useState<CompanyJob[]>([]);
-  const [colleges, setColleges] = React.useState<Array<{ college_id: string; college_name: string; relationship_status: string }>>([]);
-  const [loading, setLoading] = React.useState(true);
-  const [toast, setToast] = React.useState<string | null>(null);
-  const [error, setError] = React.useState<string | null>(null);
+  const [jobs, setJobs] = useState<CompanyJob[]>([]);
+  const [loading, setLoading] = useState(true);
+  const [title, setTitle] = useState("");
+  const [description, setDescription] = useState("");
+  const [location, setLocation] = useState("Bengaluru / Remote");
+  const [skillsText, setSkillsText] = useState("Python, SQL, FastAPI");
+  const [minCgpa, setMinCgpa] = useState("7.0");
+  const [error, setError] = useState<string | null>(null);
+  const [toastMsg, setToastMsg] = useState<string | null>(null);
 
-  const [title, setTitle] = React.useState("");
-  const [description, setDescription] = React.useState("");
-  const [reqSkills, setReqSkills] = React.useState("Python, PostgreSQL");
-  const [prefSkills, setPrefSkills] = React.useState("Docker");
-  const [minCgpa, setMinCgpa] = React.useState("7.5");
-  const [selectedColleges, setSelectedColleges] = React.useState<string[]>([]);
-
-  const loadAll = React.useCallback(async () => {
+  const load = async () => {
     setLoading(true);
     try {
-      const [pRes, jRes, cRes] = await Promise.all([
-        companyApi.getProfile(),
-        companyApi.listJobs(),
-        companyApi.listColleges(),
-      ]);
-      setProfile(pRes.data);
-      setJobs(jRes.data);
-      setColleges(cRes.data.filter((c) => c.relationship_status === "approved"));
+      setJobs((await companyApi.listJobs()).data || []);
+    } catch (err) {
+      setError(err instanceof Error ? err.message : "Failed to load jobs");
     } finally {
       setLoading(false);
     }
+  };
+
+  useEffect(() => {
+    load();
   }, []);
 
-  React.useEffect(() => {
-    void loadAll();
-  }, [loadAll]);
-
-  const handleSaveJob = async (e: React.FormEvent) => {
+  const handleSave = async (e: React.FormEvent) => {
     e.preventDefault();
     setError(null);
-    setToast(null);
+    if (!title.trim() || !description.trim()) {
+      setError("Title and description are required.");
+      return;
+    }
     try {
       await companyApi.saveJob({
-        title,
-        description,
-        required_skills: reqSkills.split(",").map((s) => s.trim()).filter(Boolean),
-        preferred_skills: prefSkills.split(",").map((s) => s.trim()).filter(Boolean),
-        min_cgpa: minCgpa ? Number(minCgpa) : undefined,
-        college_ids: selectedColleges,
+        title: title.trim(),
+        description: description.trim(),
+        employment_type: "full_time",
+        location: location.trim(),
+        required_skills: skillsText
+          .split(",")
+          .map((s) => s.trim())
+          .filter(Boolean),
+        min_cgpa: minCgpa ? Number(minCgpa) : null,
       });
       setTitle("");
       setDescription("");
-      setToast("Job saved");
-      await loadAll();
+      await load();
+      setToastMsg("Job draft version saved.");
     } catch (err) {
-      setError(err instanceof Error ? err.message : "Unable to save job");
+      setError(err instanceof Error ? err.message : "Failed to save job");
     }
   };
 
   const handlePublish = async (jobId: string, versionId: string) => {
     setError(null);
-    setToast(null);
     try {
       await companyApi.publishJobVersion(jobId, versionId);
-      setToast("Job version published");
-      await loadAll();
+      await load();
+      setToastMsg("Job version published and linked to Stage 4 drives.");
     } catch (err) {
-      setError(err instanceof Error ? err.message : "Unable to publish job");
+      setError(err instanceof Error ? err.message : "Failed to publish job");
     }
   };
 
   return (
-    <WorkbenchShell jobs={jobs.map((j) => ({ id: j.id, title: j.title, status: j.status }))}>
-      <div className="space-y-6">
-        <div>
-          <h1 className="text-xl font-semibold tracking-tight text-v2-ink">Jobs &amp; versions</h1>
-          <p className="text-xs text-v2-ink-secondary">
-            Published job versions are immutable and link directly to approved college placement drives.
-          </p>
+    <CompanyShell>
+      <PageHeader
+        greeting="Job & Role Management"
+        subtitle="Create immutable job versions, define taxonomy-backed required skills, and publish roles."
+      />
+
+      {error ? (
+        <div className="mb-4">
+          <Banner tone="error" title="Job action failed" description={error} />
         </div>
+      ) : null}
 
-        {profile && profile.verification_status !== "verified" ? (
-          <V2Banner
-            tone="ochre"
-            title={`Company status: ${profile.verification_status}`}
-            message="You can save draft jobs now. Publishing jobs and requesting college access unlock once verified."
-          />
-        ) : null}
-
-        {toast ? <V2Banner tone="viridian" title={toast} message="Job state updated." /> : null}
-        {error ? <V2Banner tone="stamp" title="Action failed" message={error} /> : null}
-
-        <div className="grid gap-6 lg:grid-cols-12">
-          {/* Job Editor */}
-          <form
-            onSubmit={handleSaveJob}
-            className="space-y-4 rounded-[2px] border border-v2-border bg-v2-sheet p-5 lg:col-span-5"
-          >
-            <h2 className="text-sm font-semibold text-v2-ink">Create draft job</h2>
-            <div className="space-y-1">
-              <label htmlFor="job-title" className="block text-xs font-medium text-v2-ink">
-                Role title
+      <div className="grid grid-cols-1 gap-6 lg:grid-cols-3">
+        <Panel title="Create Job Draft" icon={<Plus className="h-4 w-4" />}>
+          <form onSubmit={handleSave} className="space-y-3">
+            <div>
+              <label className="mb-1 block text-xs font-semibold text-[var(--v2-text)]">
+                Role Title
               </label>
-              <V2Input
-                id="job-title"
-                required
-                placeholder="Backend Developer"
+              <input
+                type="text"
                 value={title}
                 onChange={(e) => setTitle(e.target.value)}
+                placeholder="e.g. Backend Engineer"
+                className="w-full rounded-[10px] border border-[var(--v2-line)] px-3 py-2 text-xs"
               />
             </div>
-            <div className="space-y-1">
-              <label htmlFor="job-desc" className="block text-xs font-medium text-v2-ink">
-                Description
+            <div>
+              <label className="mb-1 block text-xs font-semibold text-[var(--v2-text)]">
+                Location
               </label>
-              <textarea
-                id="job-desc"
-                required
-                rows={4}
-                value={description}
-                onChange={(e) => setDescription(e.target.value)}
-                placeholder="Describe responsibilities, technical stack, and verification expectations."
-                className="v2-prose w-full rounded-md border border-v2-border bg-v2-sheet px-3 py-2 text-sm text-v2-ink focus:border-v2-viridian focus:outline-none focus:ring-2 focus:ring-v2-viridian/20"
+              <input
+                type="text"
+                value={location}
+                onChange={(e) => setLocation(e.target.value)}
+                className="w-full rounded-[10px] border border-[var(--v2-line)] px-3 py-2 text-xs"
               />
             </div>
-            <div className="grid gap-3 sm:grid-cols-2">
-              <div className="space-y-1">
-                <label htmlFor="req-skills" className="block text-xs font-medium text-v2-ink">
-                  Required skills
-                </label>
-                <V2Input
-                  id="req-skills"
-                  value={reqSkills}
-                  onChange={(e) => setReqSkills(e.target.value)}
-                />
-              </div>
-              <div className="space-y-1">
-                <label htmlFor="pref-skills" className="block text-xs font-medium text-v2-ink">
-                  Preferred skills
-                </label>
-                <V2Input
-                  id="pref-skills"
-                  value={prefSkills}
-                  onChange={(e) => setPrefSkills(e.target.value)}
-                />
-              </div>
-            </div>
-            <div className="space-y-1">
-              <label htmlFor="min-cgpa" className="block text-xs font-medium text-v2-ink">
-                Minimum verified CGPA
+            <div>
+              <label className="mb-1 block text-xs font-semibold text-[var(--v2-text)]">
+                Required Skills (comma separated)
               </label>
-              <V2Input
-                id="min-cgpa"
+              <input
+                type="text"
+                value={skillsText}
+                onChange={(e) => setSkillsText(e.target.value)}
+                className="w-full rounded-[10px] border border-[var(--v2-line)] px-3 py-2 text-xs"
+              />
+            </div>
+            <div>
+              <label className="mb-1 block text-xs font-semibold text-[var(--v2-text)]">
+                Minimum CGPA
+              </label>
+              <input
                 type="number"
                 step="0.1"
                 value={minCgpa}
                 onChange={(e) => setMinCgpa(e.target.value)}
+                className="w-full rounded-[10px] border border-[var(--v2-line)] px-3 py-2 text-xs"
               />
             </div>
-            {colleges.length > 0 ? (
-              <div className="space-y-1.5">
-                <span className="block text-xs font-medium text-v2-ink">Target approved colleges</span>
-                <div className="flex flex-wrap gap-2">
-                  {colleges.map((c) => {
-                    const checked = selectedColleges.includes(c.college_id);
-                    return (
-                      <label
-                        key={c.college_id}
-                        className="inline-flex cursor-pointer items-center gap-1.5 rounded-md border border-v2-border bg-v2-chalk px-2.5 py-1 text-xs"
-                      >
-                        <input
-                          type="checkbox"
-                          checked={checked}
-                          onChange={() =>
-                            setSelectedColleges((prev) =>
-                              checked
-                                ? prev.filter((x) => x !== c.college_id)
-                                : [...prev, c.college_id]
-                            )
-                          }
-                        />
-                        {c.college_name}
-                      </label>
-                    );
-                  })}
-                </div>
-              </div>
-            ) : null}
-            <V2Button type="submit">Save job</V2Button>
-          </form>
-
-          {/* Version History Ledger */}
-          <section className="rounded-[2px] border border-v2-border bg-v2-sheet lg:col-span-7">
-            <div className="border-b border-v2-border px-4 py-3">
-              <h2 className="text-sm font-semibold text-v2-ink">Job versions</h2>
+            <div>
+              <label className="mb-1 block text-xs font-semibold text-[var(--v2-text)]">
+                Description
+              </label>
+              <textarea
+                rows={4}
+                value={description}
+                onChange={(e) => setDescription(e.target.value)}
+                placeholder="Role responsibilities and verified skill expectations..."
+                className="w-full rounded-[10px] border border-[var(--v2-line)] px-3 py-2 text-xs"
+              />
             </div>
-            {loading ? <V2Skeleton rows={3} /> : null}
-            {!loading && jobs.length === 0 ? (
-              <p className="p-4 text-xs text-v2-fog">No jobs saved yet.</p>
-            ) : (
-              <ul className="divide-y divide-v2-border">
-                {jobs.map((j) => {
-                  const latest = j.versions[0];
-                  return (
-                    <li key={j.id} className="space-y-2 px-4 py-3.5">
-                      <div className="flex items-center justify-between gap-2">
-                        <div className="flex items-center gap-2">
-                          <span className="text-sm font-semibold text-v2-ink">{j.title}</span>
-                          <V2Tag tone={j.status === "published" ? "viridian" : "neutral"}>
-                            {j.status}
-                          </V2Tag>
-                          {latest ? (
-                            <span className="text-xs text-v2-fog">v{latest.version_no}</span>
-                          ) : null}
-                        </div>
-                        {latest && latest.status === "draft" ? (
-                          <V2Button
-                            variant="secondary"
-                            size="sm"
-                            onClick={() => void handlePublish(j.id, latest.id)}
-                          >
-                            Publish v{latest.version_no}
-                          </V2Button>
-                        ) : null}
-                      </div>
-                      <p className="v2-prose text-xs text-v2-ink-secondary">{j.description}</p>
-                    </li>
-                  );
-                })}
-              </ul>
-            )}
-          </section>
-        </div>
+            <button
+              type="submit"
+              className="min-h-[40px] w-full rounded-[10px] bg-[var(--v2-primary)] px-4 py-2 text-xs font-semibold text-white"
+            >
+              Save Immutable Draft
+            </button>
+          </form>
+        </Panel>
+
+        <Panel
+          title="Job Roles & Versions"
+          icon={<Briefcase className="h-4 w-4" />}
+          className="lg:col-span-2"
+        >
+          {loading ? (
+            <Skeleton className="h-48" />
+          ) : (
+            <DataTable
+              columns={[
+                {
+                  key: "title",
+                  header: "Role Title",
+                  render: (j: CompanyJob) => (
+                    <div>
+                      <p className="font-bold text-[var(--v2-text)]">{j.title}</p>
+                      <p className="text-[11px] text-[var(--v2-muted)]">{j.location}</p>
+                    </div>
+                  ),
+                },
+                {
+                  key: "skills",
+                  header: "Required Skills",
+                  render: (j: CompanyJob) =>
+                    j.versions[0]?.required_skills.join(", ") || "—",
+                },
+                {
+                  key: "status",
+                  header: "Status",
+                  render: (j: CompanyJob) => (
+                    <StatusPill
+                      label={j.status === "published" ? "Active" : j.status}
+                      tone={j.status === "published" ? "green" : "neutral"}
+                    />
+                  ),
+                },
+                {
+                  key: "action",
+                  header: "Action",
+                  align: "right",
+                  render: (j: CompanyJob) => {
+                    const latest = j.versions[0];
+                    if (!latest || latest.status === "published") {
+                      return (
+                        <span className="text-[11px] text-[var(--v2-muted)]">
+                          v{latest?.version_no ?? 1} published
+                        </span>
+                      );
+                    }
+                    return (
+                      <button
+                        type="button"
+                        onClick={() => handlePublish(j.id, latest.id)}
+                        className="rounded-lg bg-[var(--v2-primary)] px-3 py-1.5 text-[11px] font-semibold text-white"
+                      >
+                        Publish v{latest.version_no}
+                      </button>
+                    );
+                  },
+                },
+              ]}
+              rows={jobs}
+              keyExtractor={(j) => j.id}
+              emptyMessage="No job roles yet."
+            />
+          )}
+        </Panel>
       </div>
-    </WorkbenchShell>
+
+      {toastMsg ? <Toast message={toastMsg} onDismiss={() => setToastMsg(null)} /> : null}
+    </CompanyShell>
   );
 }

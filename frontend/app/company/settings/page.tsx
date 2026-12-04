@@ -1,82 +1,138 @@
 "use client";
 
-import * as React from "react";
-import { V2Banner, V2Button, V2Input, V2Skeleton, V2Tag } from "@/components/v2/primitives";
-import { WorkbenchShell } from "@/components/v2/workbench-shell";
+import React, { useEffect, useState } from "react";
+import { ShieldCheck } from "lucide-react";
 import { companyApi, type CompanyProfileData } from "@/services/company-api";
+import { CompanyShell } from "@/components/company/company-shell";
+import { Panel, StatusPill } from "@/components/v2/data-display";
+import { Banner, PageHeader, Skeleton, Toast } from "@/components/v2/overlays-and-controls";
 
 export default function CompanySettingsPage() {
-  const [profile, setProfile] = React.useState<CompanyProfileData | null>(null);
-  const [name, setName] = React.useState("");
-  const [industry, setIndustry] = React.useState("");
-  const [website, setWebsite] = React.useState("");
-  const [description, setDescription] = React.useState("");
-  const [loading, setLoading] = React.useState(true);
-  const [toast, setToast] = React.useState<string | null>(null);
+  const [profile, setProfile] = useState<CompanyProfileData | null>(null);
+  const [loading, setLoading] = useState(true);
+  const [industry, setIndustry] = useState("");
+  const [website, setWebsite] = useState("");
+  const [headquarters, setHeadquarters] = useState("");
+  const [description, setDescription] = useState("");
+  const [toastMsg, setToastMsg] = useState<string | null>(null);
 
-  React.useEffect(() => {
+  useEffect(() => {
     companyApi
       .getProfile()
       .then((res) => {
-        setProfile(res.data);
-        setName(res.data.name || "");
-        setIndustry(res.data.industry || "");
-        setWebsite(res.data.website || "");
-        setDescription(res.data.description || "");
+        const p = res.data;
+        setProfile(p);
+        setIndustry(p.industry || "");
+        setWebsite(p.website || "");
+        setHeadquarters(p.headquarters || "");
+        setDescription(p.description || "");
       })
       .finally(() => setLoading(false));
   }, []);
 
   const handleSave = async (e: React.FormEvent) => {
     e.preventDefault();
-    const res = await companyApi.updateProfile({ name, industry, website, description });
-    setProfile(res.data);
-    setToast("Company profile saved");
+    const updated = await companyApi.updateProfile({
+      industry,
+      website,
+      headquarters,
+      description,
+    });
+    setProfile(updated.data);
+    setToastMsg("Company profile saved.");
   };
 
   return (
-    <WorkbenchShell>
-      <div className="space-y-5">
-        <div className="flex items-center gap-3">
-          <h1 className="text-xl font-semibold tracking-tight text-v2-ink">Company settings</h1>
-          {profile ? (
-            <V2Tag tone={profile.verification_status === "verified" ? "viridian" : "ochre"}>
-              {profile.verification_status}
-            </V2Tag>
-          ) : null}
-        </div>
+    <CompanyShell>
+      <PageHeader
+        greeting="Company Profile & Verification"
+        subtitle="Manage your organization profile and track employer verification status."
+      />
 
-        {toast ? <V2Banner tone="viridian" title={toast} message="Colleges see these details when reviewing access requests." /> : null}
-        {loading ? <V2Skeleton rows={3} /> : null}
+      {loading ? (
+        <Skeleton className="h-64" />
+      ) : (
+        <div className="space-y-6">
+          <Banner
+            tone={profile?.verification_status === "verified" ? "success" : "warning"}
+            title={`Verification status: ${profile?.verification_status || "unverified"}`}
+            description={
+              profile?.verification_reason ||
+              (profile?.verification_status === "verified"
+                ? "Verified employers can publish job versions and request college access grants."
+                : "Drafting jobs is enabled. Publishing and candidate discovery unlock after verification.")
+            }
+          />
 
-        {!loading ? (
-          <form onSubmit={handleSave} className="max-w-xl space-y-4 rounded-[2px] border border-v2-border bg-v2-sheet p-5">
-            <div className="space-y-1">
-              <label htmlFor="co-name" className="block text-xs font-medium text-v2-ink">Company name</label>
-              <V2Input id="co-name" value={name} onChange={(e) => setName(e.target.value)} required />
-            </div>
-            <div className="space-y-1">
-              <label htmlFor="co-ind" className="block text-xs font-medium text-v2-ink">Industry</label>
-              <V2Input id="co-ind" value={industry} onChange={(e) => setIndustry(e.target.value)} />
-            </div>
-            <div className="space-y-1">
-              <label htmlFor="co-web" className="block text-xs font-medium text-v2-ink">Website</label>
-              <V2Input id="co-web" value={website} onChange={(e) => setWebsite(e.target.value)} />
-            </div>
-            <div className="space-y-1">
-              <label htmlFor="co-desc" className="block text-xs font-medium text-v2-ink">Description</label>
-              <textarea
-                id="co-desc"
-                rows={4}
-                value={description}
-                onChange={(e) => setDescription(e.target.value)}
-                className="v2-prose w-full rounded-md border border-v2-border bg-v2-sheet px-3 py-2 text-sm text-v2-ink focus:border-v2-viridian focus:outline-none focus:ring-2 focus:ring-v2-viridian/20"
+          <Panel
+            title={profile?.name || "Organization Profile"}
+            icon={<ShieldCheck className="h-4 w-4" />}
+            headerExtra={
+              <StatusPill
+                label={profile?.verification_status || "unverified"}
+                tone={profile?.verification_status === "verified" ? "green" : "orange"}
               />
-            </div>
-            <V2Button type="submit">Save profile</V2Button>
-          </form>
-        ) : null}
-      </div>
-    </WorkbenchShell>
+            }
+          >
+            <form onSubmit={handleSave} className="grid grid-cols-1 gap-4 md:grid-cols-2">
+              <div>
+                <label className="mb-1 block text-xs font-semibold text-[var(--v2-text)]">
+                  Industry
+                </label>
+                <input
+                  type="text"
+                  value={industry}
+                  onChange={(e) => setIndustry(e.target.value)}
+                  className="w-full rounded-[10px] border border-[var(--v2-line)] px-3 py-2 text-xs"
+                />
+              </div>
+              <div>
+                <label className="mb-1 block text-xs font-semibold text-[var(--v2-text)]">
+                  Website
+                </label>
+                <input
+                  type="url"
+                  value={website}
+                  onChange={(e) => setWebsite(e.target.value)}
+                  className="w-full rounded-[10px] border border-[var(--v2-line)] px-3 py-2 text-xs"
+                />
+              </div>
+              <div>
+                <label className="mb-1 block text-xs font-semibold text-[var(--v2-text)]">
+                  Headquarters
+                </label>
+                <input
+                  type="text"
+                  value={headquarters}
+                  onChange={(e) => setHeadquarters(e.target.value)}
+                  className="w-full rounded-[10px] border border-[var(--v2-line)] px-3 py-2 text-xs"
+                />
+              </div>
+              <div className="md:col-span-2">
+                <label className="mb-1 block text-xs font-semibold text-[var(--v2-text)]">
+                  Description
+                </label>
+                <textarea
+                  rows={4}
+                  value={description}
+                  onChange={(e) => setDescription(e.target.value)}
+                  className="w-full rounded-[10px] border border-[var(--v2-line)] px-3 py-2 text-xs"
+                />
+              </div>
+              <div className="md:col-span-2">
+                <button
+                  type="submit"
+                  className="min-h-[40px] rounded-[10px] bg-[var(--v2-primary)] px-5 py-2 text-xs font-semibold text-white"
+                >
+                  Save Profile
+                </button>
+              </div>
+            </form>
+          </Panel>
+        </div>
+      )}
+
+      {toastMsg ? <Toast message={toastMsg} onDismiss={() => setToastMsg(null)} /> : null}
+    </CompanyShell>
   );
 }

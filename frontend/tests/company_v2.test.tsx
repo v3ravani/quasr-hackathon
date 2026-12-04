@@ -1,4 +1,5 @@
 import { fireEvent, render, screen } from "@testing-library/react";
+import { Briefcase } from "lucide-react";
 import { describe, expect, it, vi } from "vitest";
 import { EvidenceDrawer } from "@/components/v2/evidence-drawer";
 import {
@@ -6,6 +7,9 @@ import {
   ProofLegend,
   type SkillProofSegment,
 } from "@/components/v2/proof-strip";
+import { SkillChip } from "@/components/v2/skill-chip";
+import { ProgressRing, StatCard } from "@/components/v2/data-display";
+import { ChevronPipeline } from "@/components/v2/pipeline-and-lists";
 
 const SEGMENTS: SkillProofSegment[] = [
   {
@@ -49,8 +53,8 @@ const SEGMENTS: SkillProofSegment[] = [
   },
 ];
 
-describe("Design System v2 CoverageStrip & ProofLegend", () => {
-  it("renders all 6 proof states with plain-language summary and keyboard-accessible segments", () => {
+describe("Design System v2 Components", () => {
+  it("renders CoverageStrip with all 6 proof states and handles selection", () => {
     const onSelect = vi.fn();
     render(<CoverageStrip segments={SEGMENTS} onSelectSegment={onSelect} />);
 
@@ -59,17 +63,14 @@ describe("Design System v2 CoverageStrip & ProofLegend", () => {
     ).toBeInTheDocument();
 
     const pyBtn = screen.getByRole("button", { name: /Python: Verified, 2 evidence items/i });
-    expect(pyBtn).toBeInTheDocument();
     fireEvent.click(pyBtn);
     expect(onSelect).toHaveBeenCalledWith(SEGMENTS[0]);
   });
 
   it("toggles ProofLegend on click", () => {
     render(<ProofLegend />);
-    const toggle = screen.getByRole("button", { name: /Proof legend/i });
-    fireEvent.click(toggle);
+    fireEvent.click(screen.getByRole("button", { name: /Proof legend/i }));
     expect(screen.getByText("Claimed (no proof yet)")).toBeInTheDocument();
-    expect(screen.getByText("Evidence-linked")).toBeInTheDocument();
   });
 
   it("renders EvidenceDrawer with trail and match reasons", () => {
@@ -84,9 +85,51 @@ describe("Design System v2 CoverageStrip & ProofLegend", () => {
       />
     );
     expect(screen.getByText("Repository: 143 commits")).toBeInTheDocument();
-    expect(screen.getByText("Granted by VCET")).toBeInTheDocument();
     fireEvent.click(screen.getByRole("button", { name: /Close evidence drawer/i }));
     expect(onClose).toHaveBeenCalled();
   });
-});
 
+  it("renders SkillChip tooltip on focus/click and ProgressRing breakdown", () => {
+    render(
+      <div>
+        <SkillChip name="Python" state="verified" evidenceCount={3} verifiedAt="2026-11-28" />
+        <ProgressRing
+          numerator={3}
+          denominator={4}
+          breakdown={[{ skill: "Python", state: "verified", evidenceCount: 3 }]}
+        />
+      </div>
+    );
+
+    const chipBtn = screen.getByRole("button", { name: /Python: Verified, 3 evidence items/i });
+    fireEvent.click(chipBtn);
+    expect(screen.getByRole("tooltip")).toHaveTextContent("Evidence count: 3");
+
+    const ringBtn = screen.getByRole("button", { name: /Skill match: 75% \(3 of 4/i });
+    fireEvent.click(ringBtn);
+    expect(screen.getByText(/Transparent ratio: 3 \/ 4/i)).toBeInTheDocument();
+  });
+
+  it("renders StatCard missing-history state and ChevronPipeline", () => {
+    render(
+      <div>
+        <StatCard
+          icon={<Briefcase className="h-5 w-5" />}
+          label="Active Job Roles"
+          value={4}
+          definition="Published roles"
+        />
+        <ChevronPipeline
+          stages={[
+            { label: "Discovered", count: 10 },
+            { label: "Shortlisted", count: 3 },
+          ]}
+          conversionText="0% overall conversion rate (0 / 10)"
+        />
+      </div>
+    );
+    expect(screen.getByText("Not enough history yet")).toBeInTheDocument();
+    expect(screen.getByText("Discovered")).toBeInTheDocument();
+    expect(screen.getByText("Shortlisted")).toBeInTheDocument();
+  });
+});

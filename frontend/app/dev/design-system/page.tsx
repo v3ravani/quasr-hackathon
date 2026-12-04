@@ -1,158 +1,270 @@
 "use client";
 
-import * as React from "react";
+import React, { useState } from "react";
 import { notFound } from "next/navigation";
-import { EvidenceDrawer } from "@/components/v2/evidence-drawer";
+import { Briefcase, CheckCircle2, Sparkles, TrendingUp, Users } from "lucide-react";
+import { AppShell } from "@/components/v2/app-shell";
 import {
-  CoverageStrip,
-  ProofGlyph,
-  ProofLegend,
-  type SkillProofSegment,
-} from "@/components/v2/proof-strip";
+  Avatar,
+  Panel,
+  ProgressRing,
+  StatCard,
+  StatusPill,
+  SuggestedBadge,
+  Tag,
+} from "@/components/v2/data-display";
+import { SkillChip, SkillProofLegend } from "@/components/v2/skill-chip";
+import { CandidateCard } from "@/components/v2/candidate-card";
 import {
-  V2Banner,
-  V2Button,
-  V2EmptyState,
-  V2Input,
-  V2Select,
-  V2Skeleton,
-  V2Tag,
-} from "@/components/v2/primitives";
-
-const SAMPLE_SEGMENTS: SkillProofSegment[] = [
-  {
-    skill_name: "Python",
-    requirement_type: "required",
-    state: "verified",
-    evidence_count: 2,
-    verified_at: "2026-11-28",
-    expires_at: "2027-08-14",
-    evidence_summary: ["Repository: 143 commits across 3 repos", "Assessment: 18/20 machine test"],
-  },
-  {
-    skill_name: "PostgreSQL",
-    requirement_type: "required",
-    state: "evidence_linked",
-    evidence_count: 1,
-    evidence_summary: ["Project: Schema migration lab"],
-  },
-  {
-    skill_name: "FastAPI",
-    requirement_type: "required",
-    state: "observed",
-    evidence_count: 1,
-  },
-  {
-    skill_name: "Docker",
-    requirement_type: "required",
-    state: "claimed",
-    evidence_count: 0,
-  },
-  {
-    skill_name: "Redis",
-    requirement_type: "required",
-    state: "expired",
-    evidence_count: 1,
-    expires_at: "2026-09-01",
-  },
-  {
-    skill_name: "Kubernetes",
-    requirement_type: "preferred",
-    state: "missing",
-    evidence_count: 0,
-  },
-];
+  ChevronPipeline,
+  DataTable,
+  Heatmap,
+  InsightList,
+  Timeline,
+} from "@/components/v2/pipeline-and-lists";
+import {
+  Banner,
+  Drawer,
+  EmptyState,
+  PageHeader,
+  Skeleton,
+  Stepper,
+  Tabs,
+} from "@/components/v2/overlays-and-controls";
 
 export default function DesignSystemV2Page() {
   if (process.env.NODE_ENV === "production") {
     notFound();
   }
 
-  const [selected, setSelected] = React.useState<SkillProofSegment | null>(null);
+  const [tab, setTab] = useState("overview");
+  const [drawerOpen, setDrawerOpen] = useState(false);
 
   return (
-    <div className="v2-surface min-h-[100dvh] p-8">
-      <div className="mx-auto max-w-5xl space-y-8">
-        <header className="border-b border-v2-border pb-4">
-          <h1 className="text-2xl font-semibold tracking-tight text-v2-ink">
-            Design System v2 — Proof weight
-          </h1>
-          <p className="mt-1 text-sm text-v2-ink-secondary">
-            Dev-only primitive showcase for the Stage 5 Company Platform.
-          </p>
-        </header>
+    <AppShell
+      role="company"
+      orgName="Design System v2"
+      orgSubtitle="Shared Token Preview"
+      userName="Reviewer"
+      userRoleLabel="Design QA"
+      promoTitle="Verified Tokens"
+      promoDescription="Shared across Company, College, and Student dashboards."
+      aiInsightsHref="/dev/design-system"
+      aiInsightsCount={2}
+    >
+      <PageHeader
+        greeting="Design System v2"
+        subtitle="All tokens, proof-state skill chips, pipeline, cards, and interactive states."
+        actions={
+          <button
+            type="button"
+            onClick={() => setDrawerOpen(true)}
+            className="min-h-[40px] rounded-[10px] bg-[var(--v2-primary)] px-4 py-2 text-xs font-semibold text-white"
+          >
+            Open Sample Drawer
+          </button>
+        }
+      />
 
-        <section className="space-y-3">
-          <h2 className="text-sm font-semibold text-v2-ink">Coverage strip &amp; proof states</h2>
-          <div className="rounded-[2px] border border-v2-border bg-v2-sheet p-4 space-y-4">
-            <ProofLegend defaultOpen />
-            <CoverageStrip
-              segments={SAMPLE_SEGMENTS}
-              animateResolve
-              onSelectSegment={(seg) => setSelected(seg)}
-            />
-            <div className="flex flex-wrap gap-4 pt-2 text-xs text-v2-ink-secondary">
-              {(["verified", "evidence_linked", "observed", "claimed", "expired", "missing"] as const).map(
-                (st) => (
-                  <span key={st} className="inline-flex items-center gap-1.5">
-                    <ProofGlyph state={st} />
-                    <span>{st}</span>
-                  </span>
-                )
-              )}
-            </div>
-          </div>
-        </section>
-
-        <section className="space-y-3">
-          <h2 className="text-sm font-semibold text-v2-ink">Controls, tags &amp; banners</h2>
-          <div className="space-y-4 rounded-[2px] border border-v2-border bg-v2-sheet p-4">
-            <div className="flex flex-wrap gap-2">
-              <V2Button variant="primary">Save job</V2Button>
-              <V2Button variant="secondary">Request access</V2Button>
-              <V2Button variant="destructive">Revoke invite</V2Button>
-              <V2Button variant="ghost">Cancel</V2Button>
-            </div>
-            <div className="flex flex-wrap gap-2">
-              <V2Tag tone="viridian">Verified</V2Tag>
-              <V2Tag tone="ochre">Expiring in 2d</V2Tag>
-              <V2Tag tone="stamp">Needs decision</V2Tag>
-              <V2Tag tone="suggested">Suggested</V2Tag>
-              <V2Tag tone="neutral">Draft</V2Tag>
-            </div>
-            <div className="grid gap-3 sm:grid-cols-2">
-              <V2Input placeholder="Search verified skills" />
-              <V2Select defaultValue="verified">
-                <option value="verified">Sort by: Required skills verified</option>
-                <option value="cgpa">Sort by: CGPA</option>
-              </V2Select>
-            </div>
-            <V2Banner
-              tone="ochre"
-              title="Company verification pending"
-              message="Draft jobs can be saved, but publishing and college access requests require verification."
-            />
-          </div>
-        </section>
-
-        <section className="space-y-3">
-          <h2 className="text-sm font-semibold text-v2-ink">Loading &amp; empty states</h2>
-          <V2Skeleton rows={2} />
-          <V2EmptyState
-            title="No approved college grants yet"
-            description="Request access from a partner college to discover consented candidates."
-            action={<V2Button variant="secondary">Browse colleges</V2Button>}
-          />
-        </section>
+      <div className="mb-6">
+        <Tabs
+          items={[
+            { key: "overview", label: "Tokens & KPIs" },
+            { key: "cards", label: "Cards & Chips" },
+            { key: "states", label: "States & Tables" },
+          ]}
+          activeKey={tab}
+          onChange={setTab}
+        />
       </div>
 
-      <EvidenceDrawer
-        open={selected !== null}
-        onClose={() => setSelected(null)}
-        candidateLabel="Aarav S. (VCET, CSE 2027)"
-        segment={selected}
-        matchReasons={["Granted by VCET", "6 of 8 required verified"]}
-      />
-    </div>
+      <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 xl:grid-cols-4">
+        <StatCard
+          icon={<Briefcase className="h-5 w-5" />}
+          label="Active Job Roles"
+          value={12}
+          definition="Published roles owned by the company"
+          hue="blue"
+          deltaPct={20}
+          sparkline={[4, 6, 8, 12]}
+        />
+        <StatCard
+          icon={<Users className="h-5 w-5" />}
+          label="Candidates in Access"
+          value={128}
+          definition="Consented students inside approved college grants"
+          hue="green"
+          deltaPct={null}
+        />
+        <StatCard
+          icon={<CheckCircle2 className="h-5 w-5" />}
+          label="Shortlisted"
+          value={24}
+          definition="Candidates added to company shortlists"
+          hue="indigo"
+          deltaPct={18}
+          sparkline={[10, 14, 19, 24]}
+        />
+        <StatCard
+          icon={<TrendingUp className="h-5 w-5" />}
+          label="Offers Recorded"
+          value={8}
+          definition="Recorded offers from Stage 4 drives"
+          hue="orange"
+          loading={false}
+        />
+      </div>
+
+      <div className="mt-6 grid grid-cols-1 gap-6 lg:grid-cols-3">
+        <Panel
+          title="Proof-State Skill Chips"
+          className="lg:col-span-2"
+          headerExtra={<SkillProofLegend />}
+        >
+          <div className="flex flex-wrap gap-2">
+            <SkillChip name="Python" state="verified" evidenceCount={4} verifiedAt="2026-11-10" />
+            <SkillChip name="SQL" state="evidence_linked" evidenceCount={2} />
+            <SkillChip name="Docker" state="observed" evidenceCount={1} />
+            <SkillChip name="Kubernetes" state="claimed" />
+            <SkillChip name="Java" state="expired" expiresAt="2026-09-01" />
+            <SkillChip name="System Design" state="missing" />
+          </div>
+
+          <div className="mt-5 grid grid-cols-1 gap-4 md:grid-cols-2">
+            <CandidateCard
+              name="Aarav Sharma"
+              branchAndBatch="CSE · 2026"
+              verifiedRequiredCount={4}
+              totalRequiredCount={5}
+              skills={[
+                { name: "Python", state: "verified", evidenceCount: 3 },
+                { name: "SQL", state: "evidence_linked", evidenceCount: 2 },
+                { name: "FastAPI", state: "observed", evidenceCount: 1 },
+                { name: "Docker", state: "claimed" },
+              ]}
+              githubUrl="https://github.com/example"
+              ruleTags={[
+                {
+                  label: "4/5 required verified",
+                  rule: "Candidate holds verified or evidence-linked proof for 4 of 5 required skills.",
+                },
+              ]}
+              matchedCount={4}
+              missingCount={1}
+              breakdown={[
+                { skill: "Python", state: "verified", evidenceCount: 3 },
+                { skill: "SQL", state: "evidence_linked", evidenceCount: 2 },
+                { skill: "System Design", state: "missing", evidenceCount: 0 },
+              ]}
+              onViewProfile={() => setDrawerOpen(true)}
+              onShortlist={() => {}}
+            />
+
+            <div className="space-y-3">
+              <Banner
+                tone="warning"
+                title="Verification pending"
+                description="Publishing roles and requesting college access unlocks after admin review."
+              />
+              <EmptyState
+                title="No shortlists yet"
+                description="Create a shortlist for a published role to compare 2–4 candidates side by side."
+              />
+              <Skeleton className="h-16 w-full" />
+            </div>
+          </div>
+        </Panel>
+
+        <Panel title="Pipeline & Insights">
+          <ChevronPipeline
+            stages={[
+              { label: "Discovered", count: 128 },
+              { label: "Shortlisted", count: 24 },
+              { label: "Assessment", count: 18 },
+              { label: "Interview", count: 12 },
+              { label: "Selected", count: 9 },
+              { label: "Offers", count: 8 },
+            ]}
+            conversionText="6.3% overall conversion rate (8 / 128)"
+            formulaNote="Offers recorded divided by candidates in your access"
+          />
+
+          <div className="mt-5">
+            <InsightList
+              items={[
+                {
+                  id: "1",
+                  title: "Docker demand rising",
+                  subtitle: "14% higher requirement in recent JDs",
+                  icon: <Sparkles className="h-4 w-4" />,
+                  evidenceWindow: "Last 30 days",
+                },
+              ]}
+            />
+          </div>
+        </Panel>
+      </div>
+
+      <div className="mt-6 grid grid-cols-1 gap-6 lg:grid-cols-2">
+        <Panel title="Timeline & Stepper">
+          <Stepper steps={["Draft", "Review", "Published"]} currentIndex={1} />
+          <div className="mt-4">
+            <Timeline
+              items={[
+                {
+                  id: "t1",
+                  title: "Tech University",
+                  subtitle: "Backend Developer Drive",
+                  dateLabel: "Dec 14, 2026",
+                  statusLabel: "Scheduled",
+                  statusTone: "blue",
+                },
+              ]}
+            />
+          </div>
+        </Panel>
+
+        <Panel title="Heatmap & Table">
+          <Heatmap
+            rows={["Python", "SQL"]}
+            cols={["CSE", "IT"]}
+            cells={[
+              { row: "Python", col: "CSE", valuePct: 82 },
+              { row: "Python", col: "IT", valuePct: 74 },
+              { row: "SQL", col: "CSE", valuePct: 68 },
+              { row: "SQL", col: "IT", valuePct: null, suppressed: true },
+            ]}
+          />
+          <div className="mt-4">
+            <DataTable
+              columns={[
+                { key: "role", header: "Role", render: (r: { role: string; status: string }) => r.role },
+                { key: "status", header: "Status", render: (r: { role: string; status: string }) => <StatusPill label={r.status} tone="green" /> },
+              ]}
+              rows={[{ role: "Backend Developer", status: "Active" }]}
+              keyExtractor={(r) => r.role}
+            />
+          </div>
+        </Panel>
+      </div>
+
+      <div className="mt-4 flex items-center gap-3">
+        <Avatar name="Rahul Jain" />
+        <ProgressRing numerator={4} denominator={5} />
+        <Tag label="Evidence < 90d" rule="Latest proof verified within 90 days." />
+        <SuggestedBadge />
+      </div>
+
+      <Drawer
+        open={drawerOpen}
+        onClose={() => setDrawerOpen(false)}
+        title="Sample Candidate Dossier"
+        subtitle="Access logged · Grant expires Dec 31, 2026"
+      >
+        <p className="text-xs text-[var(--v2-muted)]">
+          Evidence trail and provenance details appear here.
+        </p>
+      </Drawer>
+    </AppShell>
   );
 }
