@@ -4,14 +4,16 @@ import React, { useCallback, useEffect, useState } from "react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import {
+  AlertCircle,
+  BarChart3,
+  Bot,
   Briefcase,
-  Building2,
   Calendar,
-  CheckCircle2,
-  Plus,
+  FileText,
+  Lightbulb,
+  ShieldCheck,
   Sparkles,
-  TrendingUp,
-  Upload,
+  Trophy,
   Users,
 } from "lucide-react";
 import { CollegeShell } from "@/components/college/college-shell";
@@ -22,7 +24,6 @@ import {
 } from "@/services/college-api";
 import { Panel, StatCard, StatusPill } from "@/components/v2/data-display";
 import {
-  ChevronPipeline,
   DataTable,
   Heatmap,
   InsightList,
@@ -47,6 +48,13 @@ interface DriveRow {
   status: string;
 }
 
+interface InterventionRow {
+  id: string;
+  title: string;
+  target_skill?: string | null;
+  status: string;
+}
+
 export default function CollegeDashboardPage() {
   const router = useRouter();
 
@@ -55,27 +63,33 @@ export default function CollegeDashboardPage() {
   const [students, setStudents] = useState<CollegeStudentRow[]>([]);
   const [drives, setDrives] = useState<DriveRow[]>([]);
   const [aiQueue, setAiQueue] = useState<AiQueueRow[]>([]);
+  const [interventions, setInterventions] = useState<InterventionRow[]>([]);
   const [placementRatePct, setPlacementRatePct] = useState<number>(0);
   const [skillCoveragePct, setSkillCoveragePct] = useState<number>(0);
   const [offersCount, setOffersCount] = useState<number>(0);
   const [heatmapRows, setHeatmapRows] = useState<string[]>([]);
   const [heatmapCols, setHeatmapCols] = useState<string[]>([]);
   const [heatmapCells, setHeatmapCells] = useState<HeatmapCell[]>([]);
+  const [skillGaps, setSkillGaps] = useState<Array<{ skill: string; demand: number; coverage: number }>>([]);
 
   const load = useCallback(async () => {
     setLoading(true);
     try {
-      const [profRes, stuRes, analyticsRes, drivesRes, queueRes] =
+      const [profRes, stuRes, analyticsRes, intRes, drivesRes, queueRes] =
         await Promise.allSettled([
           collegeApi.getProfile(),
           collegeApi.listStudents(),
           collegeApi.getAnalyticsOverview(),
+          collegeApi.listInterventions(),
           collegeApi.listDrives(),
           collegeApi.listAiQueue(),
         ]);
 
       if (profRes.status === "fulfilled") setCollege(profRes.value.data);
       if (stuRes.status === "fulfilled") setStudents(stuRes.value.data || []);
+      if (intRes.status === "fulfilled") {
+        setInterventions((intRes.value.data as unknown as InterventionRow[]) || []);
+      }
       if (drivesRes.status === "fulfilled") {
         setDrives((drivesRes.value.data as unknown as DriveRow[]) || []);
       }
@@ -109,6 +123,15 @@ export default function CollegeDashboardPage() {
         setHeatmapRows(Array.from(rowsSet).slice(0, 6));
         setHeatmapCols(Array.from(colsSet).slice(0, 6));
         setHeatmapCells(cells);
+
+        const rawGaps = (a.industry_gaps as Array<Record<string, unknown>>) || [];
+        setSkillGaps(
+          rawGaps.slice(0, 4).map((g) => ({
+            skill: String(g.skill_name || ""),
+            demand: Math.round(Number(g.demand_pct || 0)),
+            coverage: Math.round(Number(g.coverage_pct || 0)),
+          }))
+        );
       }
     } finally {
       setLoading(false);
@@ -125,55 +148,47 @@ export default function CollegeDashboardPage() {
     <CollegeShell collegeName={college?.name || "Tech University"}>
       <PageHeader
         greeting="Good morning, Placement Team"
-        subtitle={`${college ? `${college.name} (${college.code}) · ` : ""}Institutional cohort readiness, industry skill gaps, and human-approved placement governance.`}
+        subtitle={`${college ? `${college.name} (${college.code}) · ` : ""}Your institutional placement intelligence at a glance.`}
         actions={
-          <>
-            <Link
-              href="/college/drives"
-              className="inline-flex min-h-[40px] items-center gap-1.5 rounded-[10px] bg-[var(--v2-primary)] px-4 py-2 text-xs font-semibold text-white hover:bg-[var(--v2-primary-hover)]"
-            >
-              <Plus className="h-4 w-4" />
-              <span>Create Drive</span>
-            </Link>
-            <Link
-              href="/college/students"
-              className="inline-flex min-h-[40px] items-center gap-1.5 rounded-[10px] border border-[var(--v2-line)] bg-[var(--v2-surface)] px-4 py-2 text-xs font-semibold text-[var(--v2-text)]"
-            >
-              <Upload className="h-3.5 w-3.5" />
-              <span>Import Students</span>
-            </Link>
-          </>
+          <Link
+            href="/college/reports"
+            className="inline-flex min-h-[40px] items-center gap-2 rounded-[10px] bg-[var(--v2-primary)] px-4 py-2 text-xs font-semibold text-white shadow-sm hover:bg-[var(--v2-primary-hover)]"
+          >
+            <FileText className="h-4 w-4" aria-hidden="true" />
+            <span>Generate Institutional Report</span>
+          </Link>
         }
       />
 
+      {/* 4 KPI Cards */}
       <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 xl:grid-cols-4">
-        <StatCard
-          icon={<TrendingUp className="h-5 w-5" />}
-          label="Placement Rate"
-          value={`${placementRatePct}%`}
-          definition="Placed students divided by eligible students in active batches."
-          hue="blue"
-          loading={loading}
-        />
-        <StatCard
-          icon={<CheckCircle2 className="h-5 w-5" />}
-          label="Verified Skill Coverage"
-          value={`${skillCoveragePct}%`}
-          definition="Percentage of cohort students holding verified or evidence-linked skills."
-          hue="green"
-          loading={loading}
-        />
         <StatCard
           icon={<Users className="h-5 w-5" />}
           label="Students Enrolled"
           value={students.length}
           definition="Total student records managed in this college tenant."
+          hue="blue"
+          loading={loading}
+        />
+        <StatCard
+          icon={<Trophy className="h-5 w-5" />}
+          label="Placement Rate"
+          value={`${placementRatePct}%`}
+          definition="Placed students divided by eligible students in active batches."
+          hue="green"
+          loading={loading}
+        />
+        <StatCard
+          icon={<ShieldCheck className="h-5 w-5" />}
+          label="Verified Skill Coverage"
+          value={`${skillCoveragePct}%`}
+          definition="Percentage of cohort students holding verified or evidence-linked skills."
           hue="indigo"
           loading={loading}
         />
         <StatCard
           icon={<Briefcase className="h-5 w-5" />}
-          label="Offers Recorded"
+          label="Offers Received"
           value={offersCount}
           definition="Total recorded offers across published placement drives."
           hue="orange"
@@ -181,13 +196,14 @@ export default function CollegeDashboardPage() {
         />
       </div>
 
-      <div className="mt-6 grid grid-cols-1 gap-6 xl:grid-cols-3">
+      {/* Middle Row: Batch Skill Coverage (5) + Industry Skill Gaps (3) + Predictive Analytics (4) */}
+      <div className="mt-6 grid grid-cols-1 gap-5 xl:grid-cols-12">
         <Panel
-          title="Cohort Skill Heatmap"
-          icon={<Building2 className="h-4 w-4" />}
+          title="Batch Skill Coverage"
+          icon={<BarChart3 className="h-4 w-4" />}
           actionLabel="Full Analytics"
           actionHref="/college/analytics"
-          className="xl:col-span-2"
+          className="xl:col-span-5"
         >
           {loading ? (
             <Skeleton className="h-52" />
@@ -201,67 +217,111 @@ export default function CollegeDashboardPage() {
         </Panel>
 
         <Panel
-          title="Placement Pipeline"
-          icon={<TrendingUp className="h-4 w-4" />}
-          actionLabel="Drives"
-          actionHref="/college/drives"
+          title="Industry Skill Gaps"
+          icon={<Lightbulb className="h-4 w-4 text-[var(--v2-orange)]" />}
+          actionLabel="Details"
+          actionHref="/college/intelligence"
+          className="xl:col-span-3"
         >
-          <ChevronPipeline
-            stages={[
-              { label: "Registered", count: students.length },
-              { label: "Eligible", count: students.length },
-              { label: "Shortlisted", count: 0 },
-              { label: "Interviewed", count: 0 },
-              { label: "Selected", count: offersCount },
-              { label: "Offers", count: offersCount },
-            ]}
-            conversionText={`${
-              students.length > 0
-                ? ((offersCount / students.length) * 100).toFixed(1)
-                : "0"
-            }% overall placement rate (${offersCount} / ${students.length})`}
-            formulaNote="Offers recorded divided by registered cohort students."
-          />
+          {skillGaps.length === 0 ? (
+            <p className="py-4 text-xs text-[var(--v2-muted)]">
+              Analyze industry job descriptions in Industry Intelligence to surface demand vs cohort coverage gaps.
+            </p>
+          ) : (
+            <div className="space-y-3">
+              {skillGaps.map((g) => (
+                <div key={g.skill} className="space-y-1">
+                  <div className="flex items-baseline justify-between text-xs">
+                    <span className="font-semibold text-[var(--v2-text)]">{g.skill}</span>
+                    <span className="v2-tabular text-[11px] text-[var(--v2-muted)]">
+                      {g.demand}% / {g.coverage}%
+                    </span>
+                  </div>
+                  <div className="h-2 w-full overflow-hidden rounded-full bg-slate-200">
+                    <div className="h-full rounded-full bg-[var(--v2-primary)]" style={{ width: `${g.demand}%` }} />
+                  </div>
+                  <div className="h-1.5 w-full overflow-hidden rounded-full bg-slate-200">
+                    <div className="h-full rounded-full bg-[var(--v2-red)]" style={{ width: `${g.coverage}%` }} />
+                  </div>
+                </div>
+              ))}
+            </div>
+          )}
+        </Panel>
+
+        <Panel
+          title="Predictive Placement Analytics"
+          icon={<BarChart3 className="h-4 w-4 text-[var(--v2-indigo)]" />}
+          actionLabel="View Report"
+          actionHref="/college/predictions"
+          className="xl:col-span-4"
+        >
+          <div className="space-y-3">
+            <div className="flex items-center justify-between rounded-[12px] border border-[var(--v2-line)] bg-[var(--v2-surface-subtle)] p-4">
+              <div>
+                <p className="text-[11px] font-semibold text-[var(--v2-muted)]">Forecast Rate</p>
+                <p className="v2-tabular text-2xl font-bold text-[var(--v2-text)]">
+                  {placementRatePct}%
+                </p>
+              </div>
+              <StatusPill label="Advisory Estimate" tone="indigo" />
+            </div>
+
+            <Link
+              href="/college/ai-queue"
+              className="flex items-center justify-between rounded-[10px] border border-[#F5B7B9] bg-[var(--v2-red-soft)] px-3 py-2 text-xs font-semibold text-[#991B1B]"
+            >
+              <span className="flex items-center gap-2">
+                <AlertCircle className="h-4 w-4 shrink-0" />
+                <span>{pendingApprovals.length} pending item(s) for officer review</span>
+              </span>
+              <span>Review →</span>
+            </Link>
+
+            <p className="text-[11px] text-[var(--v2-muted)]">
+              AI projections are advisory estimates requiring officer review—not confirmed placement outcomes.
+            </p>
+          </div>
         </Panel>
       </div>
 
-      <div className="mt-6 grid grid-cols-1 gap-6 lg:grid-cols-3">
+      {/* Bottom Row: Student Interventions (4) + Placement Drives & Calendar (4) + AI Approval Centre (4) */}
+      <div className="mt-6 grid grid-cols-1 gap-5 lg:grid-cols-3">
         <Panel
-          title="Needs Your Approval"
-          icon={<CheckCircle2 className="h-4 w-4" />}
-          actionLabel="Review Queue"
-          actionHref="/college/ai-queue"
+          title="Student Interventions"
+          icon={<Users className="h-4 w-4" />}
+          actionLabel="Students"
+          actionHref="/college/students"
         >
           <DataTable
             columns={[
               {
                 key: "title",
-                header: "Item",
-                render: (item: AiQueueRow) => (
-                  <span className="font-semibold text-[var(--v2-text)]">
-                    {item.title}
-                  </span>
+                header: "Intervention",
+                render: (row: InterventionRow) => (
+                  <span className="font-semibold text-[var(--v2-text)]">{row.title}</span>
                 ),
               },
               {
-                key: "priority",
-                header: "Priority",
-                render: (item: AiQueueRow) => (
+                key: "status",
+                header: "Status",
+                align: "right",
+                render: (row: InterventionRow) => (
                   <StatusPill
-                    label={item.priority}
-                    tone={item.priority === "High" ? "orange" : "blue"}
+                    label={row.status}
+                    tone={row.status === "completed" ? "green" : "blue"}
                   />
                 ),
               },
             ]}
-            rows={pendingApprovals.slice(0, 4)}
+            rows={interventions.slice(0, 4)}
             keyExtractor={(r) => r.id}
-            emptyMessage="No pending items in the approval queue."
+            emptyMessage="No active cohort interventions."
           />
         </Panel>
 
         <Panel
-          title="Upcoming Drives"
+          title="Placement Drives & Calendar"
           icon={<Calendar className="h-4 w-4" />}
           actionLabel="All Drives"
           actionHref="/college/drives"
@@ -271,9 +331,7 @@ export default function CollegeDashboardPage() {
               id: d.id,
               title: d.title,
               subtitle: d.company_name || "Campus Placement Drive",
-              dateLabel: d.drive_date
-                ? new Date(d.drive_date).toLocaleDateString()
-                : "TBD",
+              dateLabel: d.drive_date ? new Date(d.drive_date).toLocaleDateString() : "TBD",
               statusLabel: d.status,
               statusTone: d.status === "published" ? "green" : "blue",
             }))}
@@ -281,9 +339,9 @@ export default function CollegeDashboardPage() {
         </Panel>
 
         <Panel
-          title="Suggested Insights"
-          icon={<Sparkles className="h-4 w-4 text-[var(--v2-indigo)]" />}
-          actionLabel="AI Queue"
+          title="AI Approval Centre"
+          icon={<Bot className="h-4 w-4 text-[var(--v2-indigo)]" />}
+          actionLabel="Open Queue"
           actionHref="/college/ai-queue"
         >
           <InsightList
