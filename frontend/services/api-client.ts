@@ -100,7 +100,7 @@ export async function apiFetch<T>(path: string, init?: RequestInit): Promise<Api
 }
 
 export async function fetchHealth(): Promise<ApiSuccessResponse<HealthData>> {
-  return apiFetch<HealthData>("/health/");
+  return apiFetch<HealthData>("/health");
 }
 
 export async function fetchCurrentUser(): Promise<AuthUser> {

@@ -13,6 +13,7 @@ from app.schemas.common import HealthData, SuccessResponse
 router = APIRouter(prefix="/health", tags=["health"])
 
 
+@router.get("", response_model=SuccessResponse[HealthData], include_in_schema=False)
 @router.get("/", response_model=SuccessResponse[HealthData])
 def get_health(
     db: Annotated[Session, Depends(get_db)],
