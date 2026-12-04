@@ -32,7 +32,6 @@ from app.services.stage4_ops_service import (
     compute_fairness_impact_ratios,
     compute_placement_rate,
     confirm_allocation_proposal,
-    confirm_risk_suggestion,
     dispatch_bulk_campaign_jobs,
     generate_risk_suggestions,
     ingest_jd_and_profile_gaps,
@@ -85,7 +84,7 @@ def _seed_college(db, code: str, email: str):
 
 
 def test_drive_state_machine_conflicts_and_offer_gate(tmp_path: Path) -> None:
-    SessionCls, client = _setup(tmp_path)
+    SessionCls, _client = _setup(tmp_path)
     try:
         with SessionCls() as db:
             col, _, tpo = _seed_college(db, "DRV", "tpo@drv.edu")
@@ -150,7 +149,7 @@ def test_full_stage4_end_to_end_and_cross_tenant_isolation(tmp_path: Path) -> No
     try:
         with SessionCls() as db:
             col_a, _, tpo_a = _seed_college(db, "A1", "tpo@a1.edu")
-            col_b, _, _ = _seed_college(db, "B1", "tpo@b1.edu")
+            _col_b, _, _ = _seed_college(db, "B1", "tpo@b1.edu")
 
             # 1. Staged CSV import of students
             csv_lines = ["full_name,email,roll_number,department_code,cgpa,active_backlogs,location"]

@@ -14,9 +14,8 @@ from app.core.exceptions import AppException
 from app.core.privacy import sanitize_spreadsheet_cell, suppress_small_cell
 from app.core.security import hash_password
 from app.main import app
-from app.models.audit import AuditLog
 from app.models.auth import Role, User, UserRole
-from app.models.college import College, Department, StudentProfile
+from app.models.college import College, StudentProfile
 from app.models.placement import DriveEligibilityRule, PlacementDrive
 from app.models.student import AcademicRecord
 from app.repositories.tenant_repository import enable_tenant_query_guard
@@ -26,7 +25,6 @@ from app.services.auth_service import get_or_create_role
 from app.services.governance_service import (
     apply_action,
     create_approval_request,
-    decide_approval_request,
 )
 from app.tasks.worker import enqueue_job, register_job_handler, run_pending_jobs
 
@@ -228,7 +226,7 @@ def test_approval_gate_blocks_bypass_and_requires_matching_hash(tmp_path: Path) 
             db.commit()
 
             # Cross-tenant isolation: College B officer gets 404 on College A approval
-            col_b, _ = _seed_college_and_officer(db, code="GOVB", email="tpo@govb.edu")
+            _col_b, _ = _seed_college_and_officer(db, code="GOVB", email="tpo@govb.edu")
             client.post("/api/v1/auth/login", json={"email": "tpo@govb.edu", "password": "StrongPass123!"})
             csrf_b = client.cookies.get("placement_csrf") or ""
             cross = client.post(

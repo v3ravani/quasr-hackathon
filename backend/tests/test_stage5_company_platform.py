@@ -13,7 +13,6 @@ from app.models.audit import AuditLog
 from app.models.auth import User, UserRole
 from app.models.college import College, Department, StudentProfile
 from app.models.college_ops import CandidateAccess
-from app.models.governance import ApprovalRequest
 from app.models.student import AcademicRecord, ConsentRecord, Skill, StudentSkill
 from app.services.auth_service import get_or_create_role
 

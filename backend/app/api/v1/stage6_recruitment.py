@@ -7,13 +7,13 @@ from pydantic import BaseModel, Field
 from sqlalchemy.orm import Session
 
 from app.core.database import get_db
-from app.schemas.common import SuccessResponse
 from app.core.tenancy import AuthenticatedContext, require_permissions
 from app.repositories.tenant_repository import (
     require_college_tenant,
     require_company_tenant,
     require_student_profile,
 )
+from app.schemas.common import SuccessResponse
 from app.services.stage6_recruitment_service import (
     apply_to_drive,
     create_drive_round,

@@ -3,6 +3,42 @@
 from app.models.audit import AuditLog
 from app.models.auth import AuthToken, Role, SessionRecord, User, UserRole
 from app.models.college import Batch, College, Department, Program, StudentProfile, University
+from app.models.college_ops import (
+    AgentRun,
+    CalendarEvent,
+    CandidateAccess,
+    CohortIntervention,
+    EmailTemplate,
+    IndustryJdSource,
+    IndustryJobDescription,
+    InterventionParticipant,
+    OutreachCampaign,
+    OutreachRecipient,
+    PlacementPrediction,
+    Recommendation,
+    ReportSnapshot,
+)
+from app.models.company import Company, CompanyInvitation, CompanyMember
+from app.models.governance import ApprovalRequest, CandidacyAffectingAction, Job
+from app.models.integrations import ImportedRecord, PlatformAccount, SyncLog
+from app.models.learning import (
+    Assessment,
+    AssessmentAttempt,
+    AssessmentQuestion,
+    AssessmentResponse,
+    LearningActivity,
+    LearningPath,
+)
+from app.models.placement import (
+    Application,
+    ApplicationEvent,
+    DriveEligibilityRule,
+    EligibilityAppeal,
+    JobEligibility,
+    JobOpening,
+    JobSkill,
+    PlacementDrive,
+)
 from app.models.stage4_core import (
     AssessmentInstance,
     DriveBlueprint,
@@ -25,23 +61,6 @@ from app.models.stage4_ops import (
     SkillGapAlert,
     StudentOutcome,
 )
-from app.models.governance import ApprovalRequest, CandidacyAffectingAction, Job
-from app.models.college_ops import (
-    AgentRun,
-    CalendarEvent,
-    CandidateAccess,
-    CohortIntervention,
-    EmailTemplate,
-    IndustryJdSource,
-    IndustryJobDescription,
-    InterventionParticipant,
-    OutreachCampaign,
-    OutreachRecipient,
-    PlacementPrediction,
-    Recommendation,
-    ReportSnapshot,
-)
-from app.models.company import Company, CompanyInvitation, CompanyMember
 from app.models.stage5_company import (
     CompanyNotification,
     JobCollege,
@@ -55,25 +74,6 @@ from app.models.stage6_recruitment import (
     InterviewSlot,
     PlatformNotification,
     RecruitmentOffer,
-)
-from app.models.integrations import ImportedRecord, PlatformAccount, SyncLog
-from app.models.learning import (
-    Assessment,
-    AssessmentAttempt,
-    AssessmentQuestion,
-    AssessmentResponse,
-    LearningActivity,
-    LearningPath,
-)
-from app.models.placement import (
-    Application,
-    ApplicationEvent,
-    DriveEligibilityRule,
-    EligibilityAppeal,
-    JobEligibility,
-    JobOpening,
-    JobSkill,
-    PlacementDrive,
 )
 from app.models.student import (
     AcademicRecord,
@@ -95,9 +95,9 @@ __all__ = [
     "AcademicRecord",
     "Achievement",
     "AgentRun",
-    "ApprovalRequest",
     "Application",
     "ApplicationEvent",
+    "ApprovalRequest",
     "Assessment",
     "AssessmentAttempt",
     "AssessmentInstance",
@@ -138,8 +138,8 @@ __all__ = [
     "IndustryJdSource",
     "IndustryJobDescription",
     "InterventionParticipant",
-    "JdSkillMention",
     "InterviewSlot",
+    "JdSkillMention",
     "Job",
     "JobCollege",
     "JobEligibility",

@@ -26,7 +26,7 @@ from app.models.college_ops import (
     ReportSnapshot,
 )
 from app.models.company import Company, CompanyMember
-from app.models.governance import ApprovalRequest, Job
+from app.models.governance import ApprovalRequest
 from app.models.placement import PlacementDrive
 from app.models.stage4_ops import (
     CompanyContact,
@@ -199,10 +199,10 @@ def get_scoped_college_entity(
 ) -> T:
     """Fetch a single tenant-owned entity by ID scoped to `ctx`'s college_id."""
     college_id, dept_ids, _ = require_college_tenant(ctx)
-    col_field = getattr(model, "college_id", None) or getattr(model, "organization_id")
-    stmt = select(model).where(getattr(model, "id") == entity_id, col_field == college_id)
+    col_field = getattr(model, "college_id", None) or model.organization_id
+    stmt = select(model).where(model.id == entity_id, col_field == college_id)
     if dept_ids and hasattr(model, "department_id"):
-        stmt = stmt.where(getattr(model, "department_id").in_(dept_ids))
+        stmt = stmt.where(model.department_id.in_(dept_ids))
     obj = db.scalar(stmt)
     if obj is None:
         raise AppException(message=f"{label} not found", code="RESOURCE_NOT_FOUND", status_code=404)
@@ -216,10 +216,10 @@ def list_scoped_college_entities(
 ) -> list[T]:
     """List tenant-owned entities scoped to `ctx`'s college_id and optional department scope."""
     college_id, dept_ids, _ = require_college_tenant(ctx)
-    col_field = getattr(model, "college_id", None) or getattr(model, "organization_id")
+    col_field = getattr(model, "college_id", None) or model.organization_id
     stmt = select(model).where(col_field == college_id)
     if dept_ids and hasattr(model, "department_id"):
-        stmt = stmt.where(getattr(model, "department_id").in_(dept_ids))
+        stmt = stmt.where(model.department_id.in_(dept_ids))
     return list(db.scalars(stmt).all())
 
 

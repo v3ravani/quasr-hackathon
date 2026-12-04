@@ -14,7 +14,7 @@ from sqlalchemy.orm import Session
 from app.core.config import get_settings
 from app.core.exceptions import AppException
 from app.models.college import StudentProfile
-from app.models.college_ops import AgentRun, Recommendation
+from app.models.college_ops import AgentRun
 from app.models.learning import AssessmentAttempt
 from app.models.placement import JobOpening, JobSkill
 from app.models.student import Skill, StudentSkill
@@ -108,7 +108,7 @@ def _call_gemini_json(system_instruction: str, user_payload: dict[str, Any]) -> 
             parsed = json.loads(text)
             if isinstance(parsed, dict):
                 return parsed
-    except Exception:
+    except (httpx.HTTPError, ValueError, KeyError, TypeError):
         return None
     return None
 

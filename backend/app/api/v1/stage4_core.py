@@ -4,11 +4,9 @@ from typing import Annotated
 
 from fastapi import APIRouter, Depends, Response
 from pydantic import BaseModel, Field
-from sqlalchemy import select
 from sqlalchemy.orm import Session
 
 from app.core.database import get_db
-from app.core.exceptions import AppException
 from app.core.tenancy import AuthenticatedContext, require_permissions
 from app.models.stage4_core import DriveBlueprint, EligibilityRuleVersion
 from app.repositories.tenant_repository import (

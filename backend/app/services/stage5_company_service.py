@@ -9,7 +9,6 @@ from sqlalchemy.orm import Session, joinedload
 from app.agents.base import sanitize_untrusted_text
 from app.core.exceptions import AppException
 from app.core.security import generate_opaque_token, hash_password, hash_token, normalize_email
-from app.models.audit import AuditLog
 from app.models.auth import User, UserRole
 from app.models.college import College, Department, StudentProfile
 from app.models.college_ops import CalendarEvent, CandidateAccess
@@ -21,11 +20,17 @@ from app.models.stage5_company import (
     CompanyNotification,
     JobCollege,
     JobVersion,
-    SavedDiscoverFilter,
     Shortlist,
     ShortlistEntry,
 )
-from app.models.student import AcademicRecord, ConsentRecord, Experience, Project, Skill, StudentSkill
+from app.models.student import (
+    AcademicRecord,
+    ConsentRecord,
+    Experience,
+    Project,
+    Skill,
+    StudentSkill,
+)
 from app.models.verification import SkillEvidence, VerificationRecord
 from app.services.audit_service import record_audit_event
 from app.services.auth_service import get_or_create_role

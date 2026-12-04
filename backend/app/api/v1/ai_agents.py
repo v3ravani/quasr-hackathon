@@ -5,14 +5,13 @@ from pydantic import BaseModel, Field
 from sqlalchemy.orm import Session
 
 from app.core.database import get_db
-from app.core.exceptions import AppException
-from app.schemas.common import SuccessResponse
 from app.core.tenancy import AuthenticatedContext, get_current_context, require_permissions
 from app.repositories.tenant_repository import (
     require_college_tenant,
     require_company_tenant,
     require_student_profile,
 )
+from app.schemas.common import SuccessResponse
 from app.services.ai_agent_orchestrator import (
     list_agent_runs,
     run_ai_evaluation_suite,

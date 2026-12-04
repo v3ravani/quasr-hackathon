@@ -7,9 +7,9 @@ from sqlalchemy import select
 from sqlalchemy.orm import Session
 
 from app.core.exceptions import AppException
-from app.models.auth import User, UserRole
+from app.models.auth import User
 from app.models.college import StudentProfile
-from app.models.company import Company, CompanyMember
+from app.models.company import Company
 from app.models.placement import (
     Application,
     ApplicationEvent,

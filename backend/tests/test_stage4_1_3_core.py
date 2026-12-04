@@ -20,10 +20,10 @@ from app.models.learning import Assessment, AssessmentAttempt, AssessmentQuestio
 from app.models.placement import EligibilityAppeal, PlacementDrive
 from app.models.stage4_core import DriveBlueprint, EligibilityResultRecord, SkillAlias
 from app.models.student import AcademicRecord, Skill, StudentSkill
-from app.models.verification import SkillEvidence, VerificationRecord
+from app.models.verification import SkillEvidence
 from app.services.assessment_service import evaluate_coding_submission
 from app.services.auth_service import get_or_create_role
-from app.services.governance_service import create_approval_request, decide_approval_request
+from app.services.governance_service import create_approval_request
 from app.services.stage4_core_service import (
     confirm_student_csv_import,
     create_eligibility_rule_version,

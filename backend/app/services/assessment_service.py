@@ -129,7 +129,7 @@ def start_mock_drive_session(
     import hashlib
 
     session_id = str(uuid.uuid4())
-    seed_hex = hashlib.sha256(f"{student.id}:{target_role}:{session_id}".encode("utf-8")).hexdigest()
+    seed_hex = hashlib.sha256(f"{student.id}:{target_role}:{session_id}".encode()).hexdigest()
     rng = random.Random(int(seed_hex[:16], 16))
 
     all_apt_qs = list(

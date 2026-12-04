@@ -17,7 +17,7 @@ from app.core.privacy import sanitize_spreadsheet_cell
 from app.core.security import generate_opaque_token, hash_password, normalize_email
 from app.models.auth import User, UserRole
 from app.models.college import Department, StudentProfile
-from app.models.learning import AssessmentAttempt, AssessmentQuestion
+from app.models.learning import AssessmentQuestion
 from app.models.placement import EligibilityAppeal, PlacementDrive
 from app.models.stage4_core import (
     AssessmentInstance,
@@ -28,7 +28,6 @@ from app.models.stage4_core import (
     ImportBatch,
     ImportStagingRow,
     SkillAlias,
-    TaxonomyReviewItem,
 )
 from app.models.student import AcademicRecord, Skill, StudentSkill
 from app.models.verification import VerificationRecord
@@ -419,7 +418,7 @@ def sample_blueprint_for_student(
     if bp is None:
         raise AppException(message="Blueprint not found", code="RESOURCE_NOT_FOUND", status_code=404)
 
-    seed_hex = hashlib.sha256(f"{student_id}:{blueprint_id}:{attempt_no}".encode("utf-8")).hexdigest()
+    seed_hex = hashlib.sha256(f"{student_id}:{blueprint_id}:{attempt_no}".encode()).hexdigest()
     rng = random.Random(int(seed_hex[:16], 16))
 
     approved_apt = list(

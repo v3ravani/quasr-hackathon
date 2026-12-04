@@ -13,7 +13,7 @@ from app.core.exceptions import AppException
 from app.core.rbac import normalize_role_name
 from app.core.tenancy import AuthenticatedContext, get_current_context, require_permissions
 from app.models.audit import AuditLog
-from app.models.company import Company, CompanyMember
+from app.models.company import CompanyMember
 from app.models.placement import JobOpening
 from app.models.stage5_company import CompanyNotification, JobVersion, Shortlist, ShortlistEntry
 from app.repositories.tenant_repository import get_scoped_company, require_company_tenant

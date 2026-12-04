@@ -16,10 +16,9 @@ from app.models.college_ops import (
     CandidateAccess,
     IndustryJdSource,
     IndustryJobDescription,
-    OutreachCampaign,
 )
 from app.models.placement import Application, PlacementDrive
-from app.models.stage4_core import SkillAlias, TaxonomyReviewItem
+from app.models.stage4_core import SkillAlias
 from app.models.stage4_ops import (
     CompanyContact,
     DriveAllocationProposal,
@@ -265,7 +264,7 @@ def ingest_jd_and_profile_gaps(
 ) -> dict[str, Any]:
     """Ingest JD (sanitized), extract canonical/alias skills, and generate gap alerts."""
     safe_text = sanitize_untrusted_text(raw_text)
-    content_hash = hashlib.sha256(f"{college_id}:{company_name}:{role_title}:{safe_text}".encode("utf-8")).hexdigest()
+    content_hash = hashlib.sha256(f"{college_id}:{company_name}:{role_title}:{safe_text}".encode()).hexdigest()
 
     src = db.scalar(select(IndustryJdSource).where(IndustryJdSource.college_id == college_id))
     if src is None:
