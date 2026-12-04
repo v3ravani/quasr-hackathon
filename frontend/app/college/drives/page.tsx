@@ -14,6 +14,8 @@ import { collegeApi } from "@/services/college-api";
 export default function CollegeDrivesPage() {
   const [drives, setDrives] = React.useState<Array<Record<string, unknown>>>([]);
   const [events, setEvents] = React.useState<Array<Record<string, unknown>>>([]);
+  const [recruitmentApps, setRecruitmentApps] = React.useState<Array<Record<string, unknown>>>([]);
+  const [recruitmentOffers, setRecruitmentOffers] = React.useState<Array<Record<string, unknown>>>([]);
   const [loading, setLoading] = React.useState(true);
   const [error, setError] = React.useState<string | null>(null);
   const [message, setMessage] = React.useState<string | null>(null);
@@ -24,12 +26,16 @@ export default function CollegeDrivesPage() {
   const loadData = React.useCallback(async () => {
     setLoading(true);
     setError(null);
-    const [dRes, eRes] = await Promise.allSettled([
+    const [dRes, eRes, appRes, offRes] = await Promise.allSettled([
       collegeApi.listDrives(),
       collegeApi.listCalendarEvents(),
+      collegeApi.listRecruitmentApplications(),
+      collegeApi.listRecruitmentOffers(),
     ]);
     if (dRes.status === "fulfilled") setDrives(dRes.value.data);
     if (eRes.status === "fulfilled") setEvents(eRes.value.data);
+    if (appRes.status === "fulfilled") setRecruitmentApps(appRes.value.data);
+    if (offRes.status === "fulfilled") setRecruitmentOffers(offRes.value.data);
     setLoading(false);
   }, []);
 
@@ -52,6 +58,30 @@ export default function CollegeDrivesPage() {
     }
   };
 
+  const handleReviewApp = async (appId: string, decision: "approve" | "hold") => {
+    setError(null);
+    setMessage(null);
+    try {
+      await collegeApi.reviewRecruitmentApplication(appId, decision);
+      setMessage(`Application ${decision === "approve" ? "approved" : "put on hold"}.`);
+      await loadData();
+    } catch (err) {
+      setError(err instanceof Error ? err.message : "Failed to review application");
+    }
+  };
+
+  const handleApproveOffer = async (offerId: string, approve: boolean) => {
+    setError(null);
+    setMessage(null);
+    try {
+      await collegeApi.approveRecruitmentOffer(offerId, approve);
+      setMessage(approve ? "Offer approved and issued to student." : "Offer rejected by TPO.");
+      await loadData();
+    } catch (err) {
+      setError(err instanceof Error ? err.message : "Failed to process offer");
+    }
+  };
+
   return (
     <CollegeShell>
       <div className="space-y-6">
@@ -66,6 +96,7 @@ export default function CollegeDrivesPage() {
         {loading ? <LoadingState label="Loading placement drives and calendar..." /> : null}
 
         {!loading ? (
+          <>
           <div className="grid gap-4 lg:grid-cols-12">
             <Card className="lg:col-span-4">
               <CardHeader>
@@ -124,6 +155,79 @@ export default function CollegeDrivesPage() {
               </CardContent>
             </Card>
           </div>
+
+          <div className="grid gap-4 lg:grid-cols-2">
+            <Card>
+              <CardHeader>
+                <CardTitle>TPO Application Gate ({recruitmentApps.length})</CardTitle>
+                <CardDescription>Approve student applications before companies schedule interviews</CardDescription>
+              </CardHeader>
+              <CardContent className="space-y-2 text-xs">
+                {recruitmentApps.length === 0 ? (
+                  <EmptyState title="No applications pending" description="Student drive applications will appear here." />
+                ) : (
+                  recruitmentApps.map((a) => (
+                    <div key={String(a.id)} className="flex flex-wrap items-center justify-between gap-2 rounded-lg border border-border p-3">
+                      <div>
+                        <p className="font-semibold text-ink">{String(a.student_name || a.student_id)}</p>
+                        <p className="text-muted">{String(a.drive_title || a.drive_id)}</p>
+                      </div>
+                      <div className="flex items-center gap-2">
+                        <Badge variant="info">{String(a.status)}</Badge>
+                        {a.status === "tpo_pending" ? (
+                          <>
+                            <Button size="sm" onClick={() => void handleReviewApp(String(a.id), "approve")}>
+                              Approve
+                            </Button>
+                            <Button size="sm" variant="secondary" onClick={() => void handleReviewApp(String(a.id), "hold")}>
+                              Hold
+                            </Button>
+                          </>
+                        ) : null}
+                      </div>
+                    </div>
+                  ))
+                )}
+              </CardContent>
+            </Card>
+
+            <Card>
+              <CardHeader>
+                <CardTitle>TPO Offer Approval Gate ({recruitmentOffers.length})</CardTitle>
+                <CardDescription>Company-proposed offers require TPO approval before reaching students</CardDescription>
+              </CardHeader>
+              <CardContent className="space-y-2 text-xs">
+                {recruitmentOffers.length === 0 ? (
+                  <EmptyState title="No offers queued" description="Proposed company offers will appear here for TPO sign-off." />
+                ) : (
+                  recruitmentOffers.map((o) => (
+                    <div key={String(o.id)} className="flex flex-wrap items-center justify-between gap-2 rounded-lg border border-border p-3">
+                      <div>
+                        <p className="font-semibold text-ink">{String(o.student_name || o.student_id)}</p>
+                        <p className="text-muted">
+                          {String(o.role_title)} {o.ctc_lpa != null ? `• ${String(o.ctc_lpa)} LPA` : ""}
+                        </p>
+                      </div>
+                      <div className="flex items-center gap-2">
+                        <Badge variant="info">{String(o.status)}</Badge>
+                        {o.status === "pending_tpo_approval" ? (
+                          <>
+                            <Button size="sm" onClick={() => void handleApproveOffer(String(o.id), true)}>
+                              Issue Offer
+                            </Button>
+                            <Button size="sm" variant="secondary" onClick={() => void handleApproveOffer(String(o.id), false)}>
+                              Reject
+                            </Button>
+                          </>
+                        ) : null}
+                      </div>
+                    </div>
+                  ))
+                )}
+              </CardContent>
+            </Card>
+          </div>
+        </>
         ) : null}
       </div>
     </CollegeShell>

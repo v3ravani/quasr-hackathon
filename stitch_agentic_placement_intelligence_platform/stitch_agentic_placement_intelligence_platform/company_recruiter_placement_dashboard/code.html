@@ -1,0 +1,855 @@
+<!DOCTYPE html><html lang="en"><head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Company / Recruiter Placement Dashboard — Agentic Placement Intelligence</title>
+  <script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+  <script id="tailwind-config">/** @type {import('tailwindcss').Config} */
+globalThis.tailwind = globalThis.tailwind || {};
+globalThis.tailwind.config = {
+  darkMode: 'class',
+  theme: {
+    extend: {
+      colors: {
+        'success': '#047857',
+        'on-success': '#FFFFFF',
+        'success-container': '#ECFDF5',
+        'on-success-container': '#065F46',
+        'warning': '#B45309',
+        'on-warning': '#FFFFFF',
+        'warning-container': '#FFFBEB',
+        'on-warning-container': '#92400E',
+        'ai-accent': '#6D28D9',
+        'on-ai-accent': '#FFFFFF',
+        'ai-container': '#F5F3FF',
+        'on-ai-container': '#5B21B6',
+        'heatmap-strong': '#A7F3D0',
+        'heatmap-good': '#D1FAE5',
+        'heatmap-moderate': '#FEF08A',
+        'heatmap-low': '#FDE68A',
+        'heatmap-weak': '#FECACA',
+        'pipeline-indigo': '#4338CA',
+        'pipeline-cyan': '#0E7490',
+        'light-primary': '#0037B0',
+        'light-on-primary': '#FFFFFF',
+        'light-primary-container': '#1D4ED8',
+        'light-on-primary-container': '#EFF6FF',
+        'light-secondary': '#006A61',
+        'light-on-secondary': '#FFFFFF',
+        'light-secondary-container': '#E6FFFA',
+        'light-on-secondary-container': '#004D46',
+        'light-tertiary': '#5700C0',
+        'light-on-tertiary': '#FFFFFF',
+        'light-tertiary-container': '#F3E8FF',
+        'light-on-tertiary-container': '#3B0764',
+        'light-error': '#BA1A1A',
+        'light-on-error': '#FFFFFF',
+        'light-error-container': '#FEF2F2',
+        'light-on-error-container': '#991B1B',
+        'light-background': '#F4F7FB',
+        'light-on-background': '#0F172A',
+        'light-surface': '#F8FAFC',
+        'light-surface-dim': '#E2E8F0',
+        'light-surface-bright': '#FFFFFF',
+        'light-surface-container-lowest': '#FFFFFF',
+        'light-surface-container-low': '#F1F5F9',
+        'light-surface-container': '#E8EEF7',
+        'light-surface-container-high': '#DCE4F0',
+        'light-surface-container-highest': '#CBD5E1',
+        'light-on-surface': '#0F172A',
+        'light-surface-variant': '#E2E8F0',
+        'light-on-surface-variant': '#475569',
+        'light-outline': '#64748B',
+        'light-outline-variant': '#E2E8F0',
+        'light-inverse-surface': '#1E293B',
+        'light-inverse-on-surface': '#F8FAFC',
+        'light-inverse-primary': '#B7C4FF',
+        'light-shadow': '#0F172A',
+        'light-scrim': '#0F172A',
+        'dark-primary': '#B7C4FF',
+        'dark-on-primary': '#002682',
+        'dark-primary-container': '#1D4ED8',
+        'dark-on-primary-container': '#CAD3FF',
+        'dark-secondary': '#6BD8CB',
+        'dark-on-secondary': '#003732',
+        'dark-secondary-container': '#29A195',
+        'dark-on-secondary-container': '#001D1A',
+        'dark-tertiary': '#D2BBFF',
+        'dark-on-tertiary': '#3F008E',
+        'dark-tertiary-container': '#712AE2',
+        'dark-on-tertiary-container': '#DFCCFF',
+        'dark-error': '#FFB4AB',
+        'dark-on-error': '#690005',
+        'dark-error-container': '#93000A',
+        'dark-on-error-container': '#FFDAD6',
+        'dark-background': '#0B1326',
+        'dark-on-background': '#DAE2FD',
+        'dark-surface': '#0B1326',
+        'dark-surface-dim': '#0B1326',
+        'dark-surface-bright': '#31394D',
+        'dark-surface-container-lowest': '#060E20',
+        'dark-surface-container-low': '#131B2E',
+        'dark-surface-container': '#171F33',
+        'dark-surface-container-high': '#222A3D',
+        'dark-surface-container-highest': '#2D3449',
+        'dark-on-surface': '#DAE2FD',
+        'dark-surface-variant': '#434655',
+        'dark-on-surface-variant': '#C4C5D7',
+        'dark-outline': '#8E90A0',
+        'dark-outline-variant': '#434655',
+        'dark-inverse-surface': '#DAE2FD',
+        'dark-inverse-on-surface': '#283044',
+        'dark-inverse-primary': '#2151DA',
+        'dark-shadow': '#000000',
+        'dark-scrim': '#000000',
+      },
+      borderRadius: {
+        'sm': '6px',
+        'DEFAULT': '8px',
+        'md': '12px',
+        'lg': '16px',
+        'xl': '20px',
+        'full': '9999px',
+      },
+      spacing: {
+        'gutter-xs': '4px',
+        'gutter-sm': '8px',
+        'gutter-md': '16px',
+        'gutter-lg': '20px',
+        'gutter-xl': '24px',
+        'section': '32px',
+        'page-margin': '24px',
+      },
+      fontFamily: {
+        'display': ['"Wix Madefor Display"', 'sans-serif'],
+        'headline': ['"Wix Madefor Display"', 'sans-serif'],
+        'title': ['"Instrument Sans"', 'sans-serif'],
+        'body': ['"Instrument Sans"', 'sans-serif'],
+        'label': ['"Instrument Sans"', 'sans-serif'],
+        'mono': ['"Red Hat Mono"', 'monospace'],
+      },
+      fontSize: {
+        'display-lg': ['36px', { lineHeight: '42px', letterSpacing: '-0.75px', fontWeight: '700' }],
+        'display-lg-mobile': ['28px', { lineHeight: '34px', letterSpacing: '-0.5px', fontWeight: '700' }],
+        'headline-lg': ['28px', { lineHeight: '34px', letterSpacing: '-0.5px', fontWeight: '700' }],
+        'headline-md': ['20px', { lineHeight: '26px', letterSpacing: '-0.25px', fontWeight: '600' }],
+        'title-lg': ['16px', { lineHeight: '22px', letterSpacing: '-0.1px', fontWeight: '600' }],
+        'title-md': ['14px', { lineHeight: '20px', letterSpacing: '0px', fontWeight: '600' }],
+        'body-lg': ['15px', { lineHeight: '22px', letterSpacing: '0px', fontWeight: '400' }],
+        'body-md': ['13px', { lineHeight: '19px', letterSpacing: '0px', fontWeight: '400' }],
+        'body-sm': ['12px', { lineHeight: '16px', letterSpacing: '0.1px', fontWeight: '400' }],
+        'label-lg': ['13px', { lineHeight: '18px', letterSpacing: '0px', fontWeight: '600' }],
+        'label-md': ['12px', { lineHeight: '16px', letterSpacing: '0.1px', fontWeight: '500' }],
+        'label-sm': ['11px', { lineHeight: '14px', letterSpacing: '0.2px', fontWeight: '500' }],
+        'mono-sm': ['12px', { lineHeight: '16px', letterSpacing: '0px', fontWeight: '500' }],
+      },
+      transitionDuration: {
+        'state-change': '120ms',
+        'surface-enter': '220ms',
+        'surface-exit': '150ms',
+      },
+      transitionDelay: {
+        'state-change': '0ms',
+        'surface-enter': '0ms',
+        'surface-exit': '0ms',
+      },
+      transitionTimingFunction: {
+        'state-change': 'ease-out',
+        'surface-enter': 'cubic-bezier(0.2, 0, 0, 1)',
+        'surface-exit': 'cubic-bezier(0.3, 0, 1, 1)',
+      },
+    },
+  },
+};
+if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
+</script>
+  <link href="https://fonts.googleapis.com/css2?family=Instrument+Sans:wght@400;500;600;700&amp;family=Red+Hat+Mono:wght@400;500;600&amp;family=Wix+Madefor+Display:wght@500;600;700&amp;display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=block" rel="stylesheet">
+  <style>
+    .material-symbols-outlined, .material-symbols-rounded, .material-symbols-sharp, .material-icons {
+      display: inline-block; width: 1em; height: 1em; line-height: 1 !important;
+      box-sizing: content-box; overflow: hidden; white-space: nowrap; direction: ltr; vertical-align: middle;
+    }
+    .chevron-step {
+      clip-path: polygon(0 0, calc(100% - 10px) 0, 100% 50%, calc(100% - 10px) 100%, 0 100%, 10px 50%);
+    }
+    .chevron-step-first {
+      clip-path: polygon(0 0, calc(100% - 10px) 0, 100% 50%, calc(100% - 10px) 100%, 0 100%);
+    }
+  </style>
+</head>
+<body class="bg-light-background text-light-on-background font-body antialiased">
+  <div class="min-h-[1024px] flex w-full" data-stitch-vh="min-h-[1024px]===min-h-screen">
+
+    <!-- Left Navigation Sidebar (260px) -->
+    <aside class="w-64 shrink-0 min-h-[1024px] bg-light-surface-container-lowest border-r border-light-outline-variant flex flex-col justify-between p-gutter-md gap-gutter-md" data-stitch-vh="min-h-[1024px]===min-h-screen">
+      <div class="flex flex-col gap-gutter-md">
+        <!-- Brand Mark -->
+        <div class="flex items-center gap-gutter-sm px-gutter-xs py-1">
+          <div class="w-9 h-9 rounded bg-light-primary-container text-light-on-primary flex items-center justify-center shrink-0">
+            <span class="material-symbols-outlined text-[20px]" style="font-variation-settings: &#39;FILL&#39; 1;" aria-hidden="true">school</span>
+          </div>
+          <div class="leading-tight">
+            <span class="block font-headline text-label-lg text-light-on-surface" data-design-text-token="label-lg">Agentic Placement</span>
+            <span class="block font-body text-label-sm text-light-on-surface-variant" data-design-text-token="label-sm">Intelligence</span>
+          </div>
+        </div>
+
+        <!-- Organisation Switcher Card -->
+        <button type="button" class="w-full rounded-md bg-light-surface border border-light-outline-variant p-gutter-sm flex items-center justify-between gap-gutter-sm text-left hover:bg-light-surface-container-low transition-colors duration-state-change">
+          <div class="flex items-center gap-gutter-sm min-w-0">
+            <div class="w-9 h-9 rounded bg-light-inverse-surface text-light-inverse-on-surface flex items-center justify-center shrink-0">
+              <span class="material-symbols-outlined text-[18px]" aria-hidden="true">business_center</span>
+            </div>
+            <div class="min-w-0 leading-tight">
+              <span class="block font-title text-label-lg text-light-on-surface truncate" data-design-text-token="label-lg">TechNova Systems</span>
+              <span class="block font-body text-label-sm text-success" data-design-text-token="label-sm">Verified Partner</span>
+            </div>
+          </div>
+          <span class="material-symbols-outlined text-[18px] text-light-outline shrink-0" aria-hidden="true">expand_more</span>
+        </button>
+
+        <!-- Stage 5 Company Navigation -->
+        <nav aria-label="Company Navigation" class="flex flex-col gap-1">
+          <a href="#overview" class="relative flex items-center gap-gutter-sm px-gutter-sm py-2 rounded bg-light-on-primary-container text-light-primary-container">
+            <span class="absolute left-0 top-1.5 bottom-1.5 w-1 rounded-r bg-light-primary-container" aria-hidden="true"></span>
+            <span class="material-symbols-outlined text-[18px]" style="font-variation-settings: &#39;FILL&#39; 1;" aria-hidden="true">home</span>
+            <span class="font-label text-label-lg" data-design-text-token="label-lg">Overview</span>
+          </a>
+          <a href="#talent-discovery" class="flex items-center gap-gutter-sm px-gutter-sm py-2 rounded text-light-on-surface-variant hover:bg-light-surface-container-low hover:text-light-on-surface transition-colors duration-state-change">
+            <span class="material-symbols-outlined text-[18px]" aria-hidden="true">person_search</span>
+            <span class="font-label text-label-md" data-design-text-token="label-md">Talent Discovery</span>
+          </a>
+          <a href="#shortlists" class="flex items-center gap-gutter-sm px-gutter-sm py-2 rounded text-light-on-surface-variant hover:bg-light-surface-container-low hover:text-light-on-surface transition-colors duration-state-change">
+            <span class="material-symbols-outlined text-[18px]" aria-hidden="true">fact_check</span>
+            <span class="font-label text-label-md" data-design-text-token="label-md">Candidate Shortlists</span>
+          </a>
+          <a href="#jobs" class="flex items-center gap-gutter-sm px-gutter-sm py-2 rounded text-light-on-surface-variant hover:bg-light-surface-container-low hover:text-light-on-surface transition-colors duration-state-change">
+            <span class="material-symbols-outlined text-[18px]" aria-hidden="true">work</span>
+            <span class="font-label text-label-md" data-design-text-token="label-md">Job &amp; Role Management</span>
+          </a>
+          <a href="#campus-drives" class="flex items-center gap-gutter-sm px-gutter-sm py-2 rounded text-light-on-surface-variant hover:bg-light-surface-container-low hover:text-light-on-surface transition-colors duration-state-change">
+            <span class="material-symbols-outlined text-[18px]" aria-hidden="true">school</span>
+            <span class="font-label text-label-md" data-design-text-token="label-md">Campus Drives</span>
+          </a>
+          <a href="#colleges-access" class="flex items-center gap-gutter-sm px-gutter-sm py-2 rounded text-light-on-surface-variant hover:bg-light-surface-container-low hover:text-light-on-surface transition-colors duration-state-change">
+            <span class="material-symbols-outlined text-[18px]" aria-hidden="true">verified_user</span>
+            <span class="font-label text-label-md" data-design-text-token="label-md">Colleges &amp; Access</span>
+          </a>
+          <a href="#analytics" class="flex items-center gap-gutter-sm px-gutter-sm py-2 rounded text-light-on-surface-variant hover:bg-light-surface-container-low hover:text-light-on-surface transition-colors duration-state-change">
+            <span class="material-symbols-outlined text-[18px]" aria-hidden="true">bar_chart</span>
+            <span class="font-label text-label-md" data-design-text-token="label-md">Analytics &amp; Reports</span>
+          </a>
+          <a href="#profile" class="flex items-center gap-gutter-sm px-gutter-sm py-2 rounded text-light-on-surface-variant hover:bg-light-surface-container-low hover:text-light-on-surface transition-colors duration-state-change">
+            <span class="material-symbols-outlined text-[18px]" aria-hidden="true">corporate_fare</span>
+            <span class="font-label text-label-md" data-design-text-token="label-md">Company Profile &amp; Verification</span>
+          </a>
+          <a href="#settings" class="flex items-center gap-gutter-sm px-gutter-sm py-2 rounded text-light-on-surface-variant hover:bg-light-surface-container-low hover:text-light-on-surface transition-colors duration-state-change">
+            <span class="material-symbols-outlined text-[18px]" aria-hidden="true">settings</span>
+            <span class="font-label text-label-md" data-design-text-token="label-md">Settings</span>
+          </a>
+        </nav>
+      </div>
+
+      <!-- Verification Status Card (Deep Blue Gradient) -->
+      <div class="rounded-md bg-gradient-to-br from-light-primary to-light-primary-container text-light-on-primary p-gutter-md flex items-center justify-between gap-gutter-sm shadow-sm">
+        <div class="flex flex-col gap-1">
+          <span class="font-label text-label-md text-light-on-primary" data-design-text-token="label-md">Verified Partner</span>
+          <span class="font-body text-label-sm text-light-on-primary/85" data-design-text-token="label-sm">12 active college grants · Next expiry in 24d</span>
+        </div>
+        <div class="w-9 h-9 rounded-full bg-light-on-primary/15 flex items-center justify-center shrink-0">
+          <span class="material-symbols-outlined text-[20px] text-light-on-primary" aria-hidden="true">rocket_launch</span>
+        </div>
+      </div>
+    </aside>
+
+    <!-- Main Workspace -->
+    <div class="flex-1 min-w-0 flex flex-col">
+
+      <!-- Sticky Top Navigation -->
+      <header class="sticky top-0 z-20 h-16 bg-light-surface-container-lowest/95 border-b border-light-outline-variant px-gutter-xl flex items-center justify-between gap-gutter-md">
+        <!-- Global Search with Cmd K -->
+        <div class="relative flex-1 max-w-md flex items-center">
+          <span class="material-symbols-outlined text-[18px] text-light-outline absolute left-3" aria-hidden="true">search</span>
+          <input type="search" aria-label="Search candidates by skills or technology" placeholder="Search candidates by skills, technology..." class="w-full pl-9 pr-14 py-1.5 rounded bg-light-surface border border-light-outline-variant text-body-md text-light-on-surface placeholder:text-light-outline focus:outline-none focus:ring-2 focus:ring-light-primary-container">
+          <kbd class="absolute right-2.5 px-1.5 py-0.5 rounded bg-light-surface-container-lowest border border-light-outline-variant font-mono text-label-sm text-light-outline">⌘K</kbd>
+        </div>
+
+        <!-- Right Controls -->
+        <div class="flex items-center gap-gutter-sm">
+          <!-- Role Filter Dropdown -->
+          <button type="button" class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded bg-light-surface-container-lowest border border-light-outline-variant text-light-on-surface hover:bg-light-surface-container-low">
+            <span class="font-label text-label-md" data-design-text-token="label-md">All Roles</span>
+            <span class="material-symbols-outlined text-[16px] text-light-outline" aria-hidden="true">expand_more</span>
+          </button>
+
+          <!-- Lavender AI Insights Pill -->
+          <button type="button" class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-full bg-ai-container border border-light-outline-variant text-on-ai-container">
+            <span class="material-symbols-outlined text-[16px]" aria-hidden="true">auto_awesome</span>
+            <span class="font-label text-label-md" data-design-text-token="label-md">AI Insights</span>
+          </button>
+
+          <!-- Notification Bell -->
+          <button data-component-id="button-icon" data-component-type="button" data-component-variant="icon" type="button" aria-label="3 unread notifications" class="relative inline-flex items-center justify-center w-9 h-9 rounded bg-light-surface-container-lowest border border-light-outline-variant text-light-on-surface-variant hover:bg-light-surface-container-low">
+            <span class="material-symbols-outlined text-[18px]" aria-hidden="true">notifications</span>
+            <span class="absolute -top-1 -right-1 inline-flex items-center justify-center min-w-4 h-4 px-1 rounded-full bg-light-error text-light-on-error font-label text-label-sm tabular-nums" aria-hidden="true">3</span>
+          </button>
+
+          <!-- Help Icon -->
+          <button type="button" aria-label="Help and documentation" class="inline-flex items-center justify-center w-9 h-9 rounded bg-light-surface-container-lowest border border-light-outline-variant text-light-on-surface-variant hover:bg-light-surface-container-low">
+            <span class="material-symbols-outlined text-[18px]" aria-hidden="true">help</span>
+          </button>
+
+          <!-- User Menu -->
+          <div class="flex items-center gap-gutter-sm pl-gutter-sm border-l border-light-outline-variant">
+            <div class="w-8 h-8 rounded-full bg-light-inverse-surface text-light-inverse-on-surface flex items-center justify-center font-label text-label-md" data-design-text-token="label-md">AS</div>
+            <div class="leading-tight">
+              <span class="block font-label text-label-md text-light-on-surface" data-design-text-token="label-md">Ananya Sen</span>
+              <span class="block font-body text-label-sm text-light-outline" data-design-text-token="label-sm">Recruiter</span>
+            </div>
+            <span class="material-symbols-outlined text-[16px] text-light-outline" aria-hidden="true">expand_more</span>
+          </div>
+        </div>
+      </header>
+
+      <!-- Main Dashboard Content -->
+      <main class="p-gutter-xl flex flex-col gap-gutter-lg max-w-[1536px] w-full mx-auto">
+
+        <!-- Greeting Row -->
+        <section class="flex flex-wrap items-center justify-between gap-gutter-md">
+          <div>
+            <h1 class="font-headline text-headline-lg text-light-on-surface" data-design-text-token="headline-lg">Good morning, Ananya</h1>
+            <p class="font-body text-body-lg text-light-on-surface-variant" data-design-text-token="body-lg">Discover verified talent and manage your campus hiring pipeline.</p>
+          </div>
+          <div class="flex items-center gap-gutter-sm">
+            <button data-component-id="button-with-icon" data-component-type="button" data-component-variant="with-icon" type="button" class="inline-flex items-center justify-center gap-gutter-sm px-gutter-md py-2.5 rounded bg-light-primary-container text-light-on-primary hover:bg-light-primary shadow-sm transition-colors duration-state-change">
+              <span class="font-label text-label-lg" data-design-text-token="label-lg">Create Job Role</span>
+              <span class="material-symbols-outlined text-[18px]" aria-hidden="true">add</span>
+            </button>
+            <button data-component-id="button-secondary" data-component-type="button" data-component-variant="secondary" type="button" class="inline-flex items-center justify-center gap-gutter-sm px-gutter-md py-2.5 rounded bg-light-surface-container-lowest border border-light-outline-variant text-light-on-surface hover:bg-light-surface-container-low transition-colors duration-state-change">
+              <span class="material-symbols-outlined text-[18px] text-light-primary-container" aria-hidden="true">search</span>
+              <span class="font-label text-label-lg" data-design-text-token="label-lg">Find Candidates</span>
+            </button>
+          </div>
+        </section>
+
+        <!-- Four KPI Cards -->
+        <section aria-label="Company Hiring KPIs" class="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-4 gap-gutter-md items-stretch">
+          <!-- KPI 1 -->
+          <article class="h-full bg-light-surface-container-lowest border border-light-outline-variant rounded-md p-gutter-md shadow-sm flex flex-col justify-between gap-gutter-sm" title="Published, non-expired job roles">
+            <div class="flex items-center gap-gutter-sm">
+              <div class="w-9 h-9 rounded-full bg-light-on-primary-container text-light-primary-container flex items-center justify-center shrink-0">
+                <span class="material-symbols-outlined text-[18px]" style="font-variation-settings: &#39;FILL&#39; 1;" aria-hidden="true">work</span>
+              </div>
+              <span class="font-label text-label-md text-light-on-surface-variant whitespace-nowrap" data-design-text-token="label-md">Active Job Roles</span>
+            </div>
+            <div class="flex items-end justify-between gap-gutter-sm">
+              <div>
+                <div class="flex items-center gap-2">
+                  <span class="font-headline text-headline-lg text-light-on-surface tabular-nums" data-design-text-token="headline-lg">12</span>
+                  <span class="font-label text-label-sm text-success tabular-nums whitespace-nowrap" data-design-text-token="label-sm">↑ +20%</span>
+                </div>
+                <span class="block font-body text-label-sm text-light-outline" data-design-text-token="label-sm">vs last month</span>
+              </div>
+              <svg class="w-16 h-8 shrink-0" viewBox="0 0 64 32" fill="none" aria-hidden="true">
+                <path d="M2 28 L14 22 L26 24 L38 16 L50 18 L62 6" stroke="#1D4ED8" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"></path>
+                <path d="M2 28 L14 22 L26 24 L38 16 L50 18 L62 6 L62 32 L2 32 Z" fill="#EFF6FF"></path>
+              </svg>
+            </div>
+          </article>
+
+          <!-- KPI 2 -->
+          <article class="h-full bg-light-surface-container-lowest border border-light-outline-variant rounded-md p-gutter-md shadow-sm flex flex-col justify-between gap-gutter-sm" title="Consented students inside approved college access grants">
+            <div class="flex items-center gap-gutter-sm">
+              <div class="w-9 h-9 rounded-full bg-success-container text-success flex items-center justify-center shrink-0">
+                <span class="material-symbols-outlined text-[18px]" style="font-variation-settings: &#39;FILL&#39; 1;" aria-hidden="true">groups</span>
+              </div>
+              <span class="font-label text-label-md text-light-on-surface-variant whitespace-nowrap" data-design-text-token="label-md">Candidates in Your Access</span>
+            </div>
+            <div class="flex items-end justify-between gap-gutter-sm">
+              <div>
+                <div class="flex items-center gap-2">
+                  <span class="font-headline text-headline-lg text-light-on-surface tabular-nums" data-design-text-token="headline-lg">1,284</span>
+                  <span class="font-label text-label-sm text-success tabular-nums whitespace-nowrap" data-design-text-token="label-sm">↑ +32%</span>
+                </div>
+                <span class="block font-body text-label-sm text-light-outline" data-design-text-token="label-sm">vs last month</span>
+              </div>
+              <svg class="w-16 h-8 shrink-0" viewBox="0 0 64 32" fill="none" aria-hidden="true">
+                <path d="M2 28 L14 24 L28 19 L40 20 L52 10 L62 6" stroke="#047857" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"></path>
+                <path d="M2 28 L14 24 L28 19 L40 20 L52 10 L62 6 L62 32 L2 32 Z" fill="#D1FAE5"></path>
+              </svg>
+            </div>
+          </article>
+
+          <!-- KPI 3 -->
+          <article class="h-full bg-light-surface-container-lowest border border-light-outline-variant rounded-md p-gutter-md shadow-sm flex flex-col justify-between gap-gutter-sm" title="Unique candidates across active company shortlists">
+            <div class="flex items-center gap-gutter-sm">
+              <div class="w-9 h-9 rounded-full bg-ai-container text-ai-accent flex items-center justify-center shrink-0">
+                <span class="material-symbols-outlined text-[18px]" style="font-variation-settings: &#39;FILL&#39; 1;" aria-hidden="true">star</span>
+              </div>
+              <span class="font-label text-label-md text-light-on-surface-variant whitespace-nowrap" data-design-text-token="label-md">Shortlisted Candidates</span>
+            </div>
+            <div class="flex items-end justify-between gap-gutter-sm">
+              <div>
+                <div class="flex items-center gap-2">
+                  <span class="font-headline text-headline-lg text-light-on-surface tabular-nums" data-design-text-token="headline-lg">186</span>
+                  <span class="font-label text-label-sm text-success tabular-nums whitespace-nowrap" data-design-text-token="label-sm">↑ +18%</span>
+                </div>
+                <span class="block font-body text-label-sm text-light-outline" data-design-text-token="label-sm">vs last month</span>
+              </div>
+              <svg class="w-16 h-8 shrink-0" viewBox="0 0 64 32" fill="none" aria-hidden="true">
+                <path d="M2 28 L14 25 L26 20 L38 16 L50 12 L62 7" stroke="#6D28D9" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"></path>
+                <path d="M2 28 L14 25 L26 20 L38 16 L50 12 L62 7 L62 32 L2 32 Z" fill="#F3E8FF"></path>
+              </svg>
+            </div>
+          </article>
+
+          <!-- KPI 4 -->
+          <article class="h-full bg-light-surface-container-lowest border border-light-outline-variant rounded-md p-gutter-md shadow-sm flex flex-col justify-between gap-gutter-sm" title="Offers recorded in Stage 4 campus drives for this company">
+            <div class="flex items-center gap-gutter-sm">
+              <div class="w-9 h-9 rounded-full bg-warning-container text-warning flex items-center justify-center shrink-0">
+                <span class="material-symbols-outlined text-[18px]" style="font-variation-settings: &#39;FILL&#39; 1;" aria-hidden="true">emoji_events</span>
+              </div>
+              <span class="font-label text-label-md text-light-on-surface-variant whitespace-nowrap" data-design-text-token="label-md">Offers Recorded</span>
+            </div>
+            <div class="flex items-end justify-between gap-gutter-sm">
+              <div>
+                <div class="flex items-center gap-2">
+                  <span class="font-headline text-headline-lg text-light-on-surface tabular-nums" data-design-text-token="headline-lg">42</span>
+                  <span class="font-label text-label-sm text-success tabular-nums whitespace-nowrap" data-design-text-token="label-sm">↑ +27%</span>
+                </div>
+                <span class="block font-body text-label-sm text-light-outline" data-design-text-token="label-sm">vs last month</span>
+              </div>
+              <svg class="w-16 h-8 shrink-0" viewBox="0 0 64 32" fill="none" aria-hidden="true">
+                <path d="M2 28 L14 24 L26 22 L38 14 L50 16 L62 5" stroke="#B45309" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"></path>
+                <path d="M2 28 L14 24 L26 22 L38 14 L50 16 L62 5 L62 32 L2 32 Z" fill="#FDE68A"></path>
+              </svg>
+            </div>
+          </article>
+        </section>
+
+        <!-- Middle Row: Recommended Talent Matches (Wide) + Recruitment Pipeline (Narrow) -->
+        <section class="grid grid-cols-1 xl:grid-cols-12 gap-gutter-md items-stretch">
+
+          <!-- Recommended Talent Matches -->
+          <article class="xl:col-span-8 h-full bg-light-surface-container-lowest border border-light-outline-variant rounded-md p-gutter-lg shadow-sm flex flex-col gap-gutter-md">
+            <div class="flex flex-wrap items-center justify-between gap-gutter-sm">
+              <div class="flex items-center gap-gutter-sm">
+                <span class="material-symbols-outlined text-[20px] text-ai-accent" aria-hidden="true">auto_awesome</span>
+                <h2 class="font-headline text-title-lg text-light-on-surface" data-design-text-token="title-lg">Recommended Talent Matches</h2>
+                <span class="px-2.5 py-0.5 rounded-full bg-light-surface border border-light-outline-variant font-label text-label-sm text-light-on-surface-variant" data-design-text-token="label-sm">Job: SDE I ▾</span>
+              </div>
+              <a href="#talent-discovery" class="font-label text-label-sm text-light-primary-container whitespace-nowrap" data-design-text-token="label-sm">View All →</a>
+            </div>
+
+            <!-- 3 Candidate Cards -->
+            <div class="grid grid-cols-1 md:grid-cols-3 gap-gutter-sm items-stretch">
+
+              <!-- Candidate 1: Arjun Mehta -->
+              <article class="h-full rounded-md border border-light-outline-variant bg-light-surface-container-lowest p-3 flex flex-col justify-between gap-2.5">
+                <div class="flex flex-col gap-2">
+                  <div class="flex items-center justify-between gap-1.5">
+                    <div class="flex items-center gap-2 min-w-0">
+                      <div class="w-8 h-8 rounded-full bg-light-on-primary-container text-light-primary-container flex items-center justify-center font-label text-label-md shrink-0" data-design-text-token="label-md">AM</div>
+                      <div class="min-w-0">
+                        <div class="flex items-center gap-1">
+                          <span class="font-title text-label-lg text-light-on-surface whitespace-nowrap" data-design-text-token="label-lg">Arjun Mehta</span>
+                          <span class="material-symbols-outlined text-[14px] text-light-primary-container shrink-0" style="font-variation-settings: &#39;FILL&#39; 1;" title="Identity verified by college">verified</span>
+                        </div>
+                        <span class="block font-body text-label-sm text-light-on-surface-variant whitespace-nowrap" data-design-text-token="label-sm">CSE · 2025</span>
+                      </div>
+                    </div>
+                    <!-- Transparent Skill Match Ring -->
+                    <button type="button" title="5 of 5 required skills verified (click for breakdown)" class="relative w-10 h-10 shrink-0 flex items-center justify-center">
+                      <svg class="w-full h-full -rotate-90" viewBox="0 0 40 40" aria-hidden="true">
+                        <circle cx="20" cy="20" r="16" stroke="#E2E8F0" stroke-width="3.5" fill="none"></circle>
+                        <circle cx="20" cy="20" r="16" stroke="#047857" stroke-width="3.5" stroke-dasharray="100.5" stroke-dashoffset="8" stroke-linecap="round" fill="none"></circle>
+                      </svg>
+                      <span class="absolute font-mono text-label-sm text-light-on-surface tabular-nums" data-design-text-token="label-sm">92%</span>
+                    </button>
+                  </div>
+                  <span class="font-body text-label-sm text-light-outline" data-design-text-token="label-sm">Skill match (5/5 req)</span>
+
+                  <!-- Proof-State Skill Chips -->
+                  <div class="flex flex-wrap gap-1">
+                    <span class="inline-flex items-center gap-1 px-2 py-0.5 rounded-full bg-success-container text-on-success-container font-label text-label-sm" title="Verified · 4 evidence items">
+                      <span class="material-symbols-outlined text-[12px]" aria-hidden="true">check</span>
+                      <span data-design-text-token="label-sm">Python</span>
+                    </span>
+                    <span class="inline-flex items-center gap-1 px-2 py-0.5 rounded-full bg-success-container text-on-success-container font-label text-label-sm" title="Verified · 2 evidence items">
+                      <span class="material-symbols-outlined text-[12px]" aria-hidden="true">check</span>
+                      <span data-design-text-token="label-sm">SQL</span>
+                    </span>
+                    <span class="inline-flex items-center gap-1 px-2 py-0.5 rounded-full bg-light-surface-container-lowest border border-success text-on-success-container font-label text-label-sm" title="Evidence-linked · GitHub repo">
+                      <span class="material-symbols-outlined text-[12px]" aria-hidden="true">link</span>
+                      <span data-design-text-token="label-sm">ML</span>
+                    </span>
+                    <span class="inline-flex items-center px-2 py-0.5 rounded-full bg-light-surface border border-light-outline-variant font-label text-label-sm text-light-on-surface-variant" data-design-text-token="label-sm">+2 more</span>
+                  </div>
+
+                  <div class="flex items-center gap-1.5 text-light-on-surface-variant">
+                    <span class="material-symbols-outlined text-[14px]" aria-hidden="true">code</span>
+                    <span class="font-body text-label-sm whitespace-nowrap" data-design-text-token="label-sm">GitHub Profile · Verified</span>
+                  </div>
+
+                  <!-- Rule-based Tag -->
+                  <span class="inline-flex items-center gap-1 px-2 py-0.5 rounded-full bg-success-container text-on-success-container font-label text-label-sm w-fit whitespace-nowrap" title="Rule: 100% of required job skills have verified proof">
+                    <span class="material-symbols-outlined text-[12px]" aria-hidden="true">verified</span>
+                    <span data-design-text-token="label-sm">All req. verified</span>
+                  </span>
+                </div>
+
+                <div class="flex flex-col gap-2 pt-2 border-t border-light-outline-variant">
+                  <span class="font-body text-label-sm text-light-on-surface-variant tabular-nums whitespace-nowrap" data-design-text-token="label-sm">Matched: 5 | Missing: 1</span>
+                  <div class="grid grid-cols-2 gap-1.5">
+                    <button type="button" class="py-1.5 px-2 rounded bg-light-primary-container text-light-on-primary font-label text-label-sm text-center whitespace-nowrap"><span data-design-text-token="label-sm">View Profile</span></button>
+                    <button type="button" class="py-1.5 px-2 rounded bg-light-surface-container-lowest border border-light-outline-variant text-light-on-surface font-label text-label-sm inline-flex items-center justify-center gap-1 whitespace-nowrap">
+                      <span class="material-symbols-outlined text-[13px]" aria-hidden="true">bookmark</span>
+                      <span data-design-text-token="label-sm">Shortlist</span>
+                    </button>
+                  </div>
+                </div>
+              </article>
+
+              <!-- Candidate 2: Priya Sharma -->
+              <article class="h-full rounded-md border border-light-outline-variant bg-light-surface-container-lowest p-3 flex flex-col justify-between gap-2.5">
+                <div class="flex flex-col gap-2">
+                  <div class="flex items-center justify-between gap-1.5">
+                    <div class="flex items-center gap-2 min-w-0">
+                      <div class="w-8 h-8 rounded-full bg-ai-container text-on-ai-container flex items-center justify-center font-label text-label-md shrink-0" data-design-text-token="label-md">PS</div>
+                      <div class="min-w-0">
+                        <div class="flex items-center gap-1">
+                          <span class="font-title text-label-lg text-light-on-surface whitespace-nowrap" data-design-text-token="label-lg">Priya Sharma</span>
+                          <span class="material-symbols-outlined text-[14px] text-light-primary-container shrink-0" style="font-variation-settings: &#39;FILL&#39; 1;" title="Identity verified by college">verified</span>
+                        </div>
+                        <span class="block font-body text-label-sm text-light-on-surface-variant whitespace-nowrap" data-design-text-token="label-sm">IT · 2025</span>
+                      </div>
+                    </div>
+                    <button type="button" title="4 of 5 required skills verified (click for breakdown)" class="relative w-10 h-10 shrink-0 flex items-center justify-center">
+                      <svg class="w-full h-full -rotate-90" viewBox="0 0 40 40" aria-hidden="true">
+                        <circle cx="20" cy="20" r="16" stroke="#E2E8F0" stroke-width="3.5" fill="none"></circle>
+                        <circle cx="20" cy="20" r="16" stroke="#047857" stroke-width="3.5" stroke-dasharray="100.5" stroke-dashoffset="12" stroke-linecap="round" fill="none"></circle>
+                      </svg>
+                      <span class="absolute font-mono text-label-sm text-light-on-surface tabular-nums" data-design-text-token="label-sm">88%</span>
+                    </button>
+                  </div>
+                  <span class="font-body text-label-sm text-light-outline" data-design-text-token="label-sm">Skill match (4/5 req)</span>
+
+                  <!-- Proof-State Skill Chips -->
+                  <div class="flex flex-wrap gap-1">
+                    <span class="inline-flex items-center gap-1 px-2 py-0.5 rounded-full bg-success-container text-on-success-container font-label text-label-sm" title="Verified · Assessment">
+                      <span class="material-symbols-outlined text-[12px]" aria-hidden="true">check</span>
+                      <span data-design-text-token="label-sm">Java</span>
+                    </span>
+                    <span class="inline-flex items-center gap-1 px-2 py-0.5 rounded-full bg-success-container text-on-success-container font-label text-label-sm" title="Verified · Mock Drive">
+                      <span class="material-symbols-outlined text-[12px]" aria-hidden="true">check</span>
+                      <span data-design-text-token="label-sm">DSA</span>
+                    </span>
+                    <span class="inline-flex items-center gap-1 px-2 py-0.5 rounded-full bg-light-surface-container-lowest border border-light-primary-container text-light-primary-container font-label text-label-sm" title="Observed · Project">
+                      <span class="material-symbols-outlined text-[12px]" aria-hidden="true">visibility</span>
+                      <span data-design-text-token="label-sm">Sys Design</span>
+                    </span>
+                  </div>
+
+                  <div class="flex items-center gap-1.5 text-light-on-surface-variant">
+                    <span class="material-symbols-outlined text-[14px]" aria-hidden="true">code</span>
+                    <span class="font-body text-label-sm whitespace-nowrap" data-design-text-token="label-sm">GitHub Profile · Verified</span>
+                  </div>
+
+                  <!-- Rule-based Tag -->
+                  <span class="inline-flex items-center gap-1 px-2 py-0.5 rounded-full bg-ai-container text-on-ai-container font-label text-label-sm w-fit whitespace-nowrap" title="Rule: All evidence verified within the last 90 days">
+                    <span class="material-symbols-outlined text-[12px]" aria-hidden="true">schedule</span>
+                    <span data-design-text-token="label-sm">Evidence &lt;90d</span>
+                  </span>
+                </div>
+
+                <div class="flex flex-col gap-2 pt-2 border-t border-light-outline-variant">
+                  <span class="font-body text-label-sm text-light-on-surface-variant tabular-nums whitespace-nowrap" data-design-text-token="label-sm">Matched: 4 | Missing: 2</span>
+                  <div class="grid grid-cols-2 gap-1.5">
+                    <button type="button" class="py-1.5 px-2 rounded bg-light-primary-container text-light-on-primary font-label text-label-sm text-center whitespace-nowrap"><span data-design-text-token="label-sm">View Profile</span></button>
+                    <button type="button" class="py-1.5 px-2 rounded bg-light-surface-container-lowest border border-light-outline-variant text-light-on-surface font-label text-label-sm inline-flex items-center justify-center gap-1 whitespace-nowrap">
+                      <span class="material-symbols-outlined text-[13px]" aria-hidden="true">bookmark</span>
+                      <span data-design-text-token="label-sm">Shortlist</span>
+                    </button>
+                  </div>
+                </div>
+              </article>
+
+              <!-- Candidate 3: Rohan Kapoor -->
+              <article class="h-full rounded-md border border-light-outline-variant bg-light-surface-container-lowest p-3 flex flex-col justify-between gap-2.5">
+                <div class="flex flex-col gap-2">
+                  <div class="flex items-center justify-between gap-1.5">
+                    <div class="flex items-center gap-2 min-w-0">
+                      <div class="w-8 h-8 rounded-full bg-success-container text-on-success-container flex items-center justify-center font-label text-label-md shrink-0" data-design-text-token="label-md">RK</div>
+                      <div class="min-w-0">
+                        <div class="flex items-center gap-1">
+                          <span class="font-title text-label-lg text-light-on-surface whitespace-nowrap" data-design-text-token="label-lg">Rohan Kapoor</span>
+                          <span class="material-symbols-outlined text-[14px] text-light-primary-container shrink-0" style="font-variation-settings: &#39;FILL&#39; 1;" title="Identity verified by college">verified</span>
+                        </div>
+                        <span class="block font-body text-label-sm text-light-on-surface-variant whitespace-nowrap" data-design-text-token="label-sm">ECE · 2025</span>
+                      </div>
+                    </div>
+                    <button type="button" title="4 of 5 required skills verified (click for breakdown)" class="relative w-10 h-10 shrink-0 flex items-center justify-center">
+                      <svg class="w-full h-full -rotate-90" viewBox="0 0 40 40" aria-hidden="true">
+                        <circle cx="20" cy="20" r="16" stroke="#E2E8F0" stroke-width="3.5" fill="none"></circle>
+                        <circle cx="20" cy="20" r="16" stroke="#047857" stroke-width="3.5" stroke-dasharray="100.5" stroke-dashoffset="15" stroke-linecap="round" fill="none"></circle>
+                      </svg>
+                      <span class="absolute font-mono text-label-sm text-light-on-surface tabular-nums" data-design-text-token="label-sm">85%</span>
+                    </button>
+                  </div>
+                  <span class="font-body text-label-sm text-light-outline" data-design-text-token="label-sm">Skill match (4/5 req)</span>
+
+                  <!-- Proof-State Skill Chips -->
+                  <div class="flex flex-wrap gap-1">
+                    <span class="inline-flex items-center gap-1 px-2 py-0.5 rounded-full bg-success-container text-on-success-container font-label text-label-sm" title="Verified · Assessment">
+                      <span class="material-symbols-outlined text-[12px]" aria-hidden="true">check</span>
+                      <span data-design-text-token="label-sm">Python</span>
+                    </span>
+                    <span class="inline-flex items-center gap-1 px-2 py-0.5 rounded-full bg-light-surface-container-lowest border border-success text-on-success-container font-label text-label-sm" title="Evidence-linked · Certificate">
+                      <span class="material-symbols-outlined text-[12px]" aria-hidden="true">link</span>
+                      <span data-design-text-token="label-sm">AWS</span>
+                    </span>
+                    <span class="inline-flex items-center gap-1 px-2 py-0.5 rounded-full bg-light-error-container border border-light-error text-light-on-error-container font-label text-label-sm" title="Missing required skill">
+                      <span class="material-symbols-outlined text-[12px]" aria-hidden="true">remove</span>
+                      <span data-design-text-token="label-sm">Docker</span>
+                    </span>
+                  </div>
+
+                  <div class="flex items-center gap-1.5 text-light-on-surface-variant">
+                    <span class="material-symbols-outlined text-[14px]" aria-hidden="true">code</span>
+                    <span class="font-body text-label-sm whitespace-nowrap" data-design-text-token="label-sm">GitHub Profile · Verified</span>
+                  </div>
+
+                  <!-- Rule-based Tag -->
+                  <span class="inline-flex items-center gap-1 px-2 py-0.5 rounded-full bg-warning-container text-on-warning-container font-label text-label-sm w-fit whitespace-nowrap" title="Rule: Missing 1 required skill (Docker)">
+                    <span class="material-symbols-outlined text-[12px]" aria-hidden="true">info</span>
+                    <span data-design-text-token="label-sm">Missing 1 skill</span>
+                  </span>
+                </div>
+
+                <div class="flex flex-col gap-2 pt-2 border-t border-light-outline-variant">
+                  <span class="font-body text-label-sm text-light-on-surface-variant tabular-nums whitespace-nowrap" data-design-text-token="label-sm">Matched: 4 | Missing: 1</span>
+                  <div class="grid grid-cols-2 gap-1.5">
+                    <button type="button" class="py-1.5 px-2 rounded bg-light-primary-container text-light-on-primary font-label text-label-sm text-center whitespace-nowrap"><span data-design-text-token="label-sm">View Profile</span></button>
+                    <button type="button" class="py-1.5 px-2 rounded bg-light-surface-container-lowest border border-light-outline-variant text-light-on-surface font-label text-label-sm inline-flex items-center justify-center gap-1 whitespace-nowrap">
+                      <span class="material-symbols-outlined text-[13px]" aria-hidden="true">bookmark</span>
+                      <span data-design-text-token="label-sm">Shortlist</span>
+                    </button>
+                  </div>
+                </div>
+              </article>
+
+            </div>
+          </article>
+
+          <!-- Recruitment Pipeline (Chevron Steps) -->
+          <article class="xl:col-span-4 h-full bg-light-surface-container-lowest border border-light-outline-variant rounded-md p-gutter-lg shadow-sm flex flex-col justify-between gap-gutter-md">
+            <div class="flex items-center justify-between gap-gutter-sm">
+              <h2 class="font-headline text-title-lg text-light-on-surface whitespace-nowrap" data-design-text-token="title-lg">Recruitment Pipeline</h2>
+              <a href="#analytics" class="font-label text-label-sm text-light-primary-container whitespace-nowrap" data-design-text-token="label-sm">View Details →</a>
+            </div>
+
+            <!-- 6 Chevron Stages (3x2 grid for crisp readability without clipping) -->
+            <div class="flex flex-col gap-2 my-auto">
+              <div class="grid grid-cols-3 gap-1 items-stretch">
+                <div class="chevron-step-first bg-light-primary-container text-light-on-primary py-3.5 px-3 text-center flex flex-col items-center justify-center gap-0.5 rounded-l">
+                  <span class="font-headline text-title-md tabular-nums" data-design-text-token="title-md">1,284</span>
+                  <span class="font-label text-label-sm" data-design-text-token="label-sm">Access</span>
+                </div>
+                <div class="chevron-step bg-pipeline-indigo text-light-on-primary py-3.5 px-3 text-center flex flex-col items-center justify-center gap-0.5">
+                  <span class="font-headline text-title-md tabular-nums" data-design-text-token="title-md">642</span>
+                  <span class="font-label text-label-sm" data-design-text-token="label-sm">Shortlisted</span>
+                </div>
+                <div class="chevron-step bg-ai-accent text-on-ai-accent py-3.5 px-3 text-center flex flex-col items-center justify-center gap-0.5 rounded-r">
+                  <span class="font-headline text-title-md tabular-nums" data-design-text-token="title-md">318</span>
+                  <span class="font-label text-label-sm" data-design-text-token="label-sm">Assessment</span>
+                </div>
+              </div>
+              <div class="grid grid-cols-3 gap-1 items-stretch">
+                <div class="chevron-step-first bg-success text-on-success py-3.5 px-3 text-center flex flex-col items-center justify-center gap-0.5 rounded-l">
+                  <span class="font-headline text-title-md tabular-nums" data-design-text-token="title-md">186</span>
+                  <span class="font-label text-label-sm" data-design-text-token="label-sm">Interview</span>
+                </div>
+                <div class="chevron-step bg-warning text-on-warning py-3.5 px-3 text-center flex flex-col items-center justify-center gap-0.5">
+                  <span class="font-headline text-title-md tabular-nums" data-design-text-token="title-md">96</span>
+                  <span class="font-label text-label-sm" data-design-text-token="label-sm">Selected</span>
+                </div>
+                <div class="chevron-step bg-pipeline-cyan text-light-on-primary py-3.5 px-3 text-center flex flex-col items-center justify-center gap-0.5 rounded-r">
+                  <span class="font-headline text-title-md tabular-nums" data-design-text-token="title-md">42</span>
+                  <span class="font-label text-label-sm" data-design-text-token="label-sm">Offers</span>
+                </div>
+              </div>
+            </div>
+
+            <!-- Conversion Rate Strip with Formula -->
+            <div class="rounded bg-success-container border border-light-outline-variant px-gutter-md py-2.5 flex items-center justify-between gap-gutter-sm">
+              <div class="flex items-center gap-gutter-sm">
+                <span class="material-symbols-outlined text-[18px] text-success shrink-0" aria-hidden="true">trending_up</span>
+                <span class="font-label text-label-md text-on-success-container tabular-nums whitespace-nowrap" data-design-text-token="label-md">3.3% overall conversion</span>
+              </div>
+              <span class="font-mono text-label-sm text-light-on-surface-variant tabular-nums whitespace-nowrap" data-design-text-token="label-sm">42 / 1,284</span>
+            </div>
+          </article>
+        </section>
+
+        <!-- Bottom Row: Active Job Roles + Upcoming Campus Drives + Suggested Insights -->
+        <section class="grid grid-cols-1 xl:grid-cols-12 gap-gutter-md items-stretch">
+
+          <!-- Active Job Roles -->
+          <article class="xl:col-span-5 h-full bg-light-surface-container-lowest border border-light-outline-variant rounded-md p-gutter-lg shadow-sm flex flex-col gap-gutter-md">
+            <div class="flex items-center justify-between gap-gutter-sm">
+              <div class="flex items-center gap-gutter-xs">
+                <span class="material-symbols-outlined text-[20px] text-light-primary-container" aria-hidden="true">work</span>
+                <h2 class="font-headline text-title-lg text-light-on-surface" data-design-text-token="title-lg">Active Job Roles</h2>
+              </div>
+              <a href="#jobs" class="font-label text-label-sm text-light-primary-container whitespace-nowrap" data-design-text-token="label-sm">View All →</a>
+            </div>
+
+            <div class="w-full overflow-x-auto rounded border border-light-outline-variant">
+              <table class="w-full text-left border-collapse">
+                <thead>
+                  <tr class="border-b border-light-outline-variant bg-light-surface-container-low">
+                    <th scope="col" class="py-2 px-2.5 font-label text-label-sm text-light-on-surface-variant"><span data-design-text-token="label-sm">Role Title</span></th>
+                    <th scope="col" class="py-2 px-2.5 font-label text-label-sm text-light-on-surface-variant"><span data-design-text-token="label-sm">Department</span></th>
+                    <th scope="col" class="py-2 px-2.5 font-label text-label-sm text-light-on-surface-variant"><span data-design-text-token="label-sm">Skills</span></th>
+                    <th scope="col" class="py-2 px-2.5 font-label text-label-sm text-light-on-surface-variant"><span data-design-text-token="label-sm">Deadline</span></th>
+                    <th scope="col" class="py-2 px-2.5 font-label text-label-sm text-light-on-surface-variant"><span data-design-text-token="label-sm">Status</span></th>
+                  </tr>
+                </thead>
+                <tbody class="divide-y divide-light-outline-variant">
+                  <tr>
+                    <td class="py-2.5 px-2.5 font-title text-body-sm text-light-on-surface"><span data-design-text-token="body-sm">Software Dev Engineer</span></td>
+                    <td class="py-2.5 px-2.5 font-body text-body-sm text-light-on-surface-variant"><span data-design-text-token="body-sm">Engineering</span></td>
+                    <td class="py-2.5 px-2.5 font-body text-body-sm text-light-on-surface-variant"><span data-design-text-token="body-sm">Python, DSA</span></td>
+                    <td class="py-2.5 px-2.5 font-mono text-label-sm text-light-on-surface-variant tabular-nums whitespace-nowrap"><span data-design-text-token="label-sm">Apr 30</span></td>
+                    <td class="py-2.5 px-2.5"><span class="inline-flex px-2 py-0.5 rounded-full bg-success-container text-on-success-container font-label text-label-sm" data-design-text-token="label-sm">Active</span></td>
+                  </tr>
+                  <tr>
+                    <td class="py-2.5 px-2.5 font-title text-body-sm text-light-on-surface"><span data-design-text-token="body-sm">Data Analyst</span></td>
+                    <td class="py-2.5 px-2.5 font-body text-body-sm text-light-on-surface-variant"><span data-design-text-token="body-sm">Analytics</span></td>
+                    <td class="py-2.5 px-2.5 font-body text-body-sm text-light-on-surface-variant"><span data-design-text-token="body-sm">SQL, Python</span></td>
+                    <td class="py-2.5 px-2.5 font-mono text-label-sm text-light-on-surface-variant tabular-nums whitespace-nowrap"><span data-design-text-token="label-sm">May 05</span></td>
+                    <td class="py-2.5 px-2.5"><span class="inline-flex px-2 py-0.5 rounded-full bg-success-container text-on-success-container font-label text-label-sm" data-design-text-token="label-sm">Active</span></td>
+                  </tr>
+                  <tr>
+                    <td class="py-2.5 px-2.5 font-title text-body-sm text-light-on-surface"><span data-design-text-token="body-sm">Full Stack Developer</span></td>
+                    <td class="py-2.5 px-2.5 font-body text-body-sm text-light-on-surface-variant"><span data-design-text-token="body-sm">Engineering</span></td>
+                    <td class="py-2.5 px-2.5 font-body text-body-sm text-light-on-surface-variant"><span data-design-text-token="body-sm">React, Node.js</span></td>
+                    <td class="py-2.5 px-2.5 font-mono text-label-sm text-light-on-surface-variant tabular-nums whitespace-nowrap"><span data-design-text-token="label-sm">May 10</span></td>
+                    <td class="py-2.5 px-2.5"><span class="inline-flex px-2 py-0.5 rounded-full bg-success-container text-on-success-container font-label text-label-sm" data-design-text-token="label-sm">Active</span></td>
+                  </tr>
+                  <tr>
+                    <td class="py-2.5 px-2.5 font-title text-body-sm text-light-on-surface"><span data-design-text-token="body-sm">ML Engineer</span></td>
+                    <td class="py-2.5 px-2.5 font-body text-body-sm text-light-on-surface-variant"><span data-design-text-token="body-sm">AI / ML</span></td>
+                    <td class="py-2.5 px-2.5 font-body text-body-sm text-light-on-surface-variant"><span data-design-text-token="body-sm">ML, Python</span></td>
+                    <td class="py-2.5 px-2.5 font-mono text-label-sm text-light-on-surface-variant tabular-nums whitespace-nowrap"><span data-design-text-token="label-sm">May 15</span></td>
+                    <td class="py-2.5 px-2.5"><span class="inline-flex px-2 py-0.5 rounded-full bg-success-container text-on-success-container font-label text-label-sm" data-design-text-token="label-sm">Active</span></td>
+                  </tr>
+                </tbody>
+              </table>
+            </div>
+          </article>
+
+          <!-- Upcoming Campus Drives (Timeline) -->
+          <article class="xl:col-span-3 h-full bg-light-surface-container-lowest border border-light-outline-variant rounded-md p-gutter-lg shadow-sm flex flex-col gap-gutter-md">
+            <div class="flex items-center justify-between gap-gutter-sm">
+              <div class="flex items-center gap-gutter-xs">
+                <span class="material-symbols-outlined text-[20px] text-light-primary-container" aria-hidden="true">calendar_month</span>
+                <h2 class="font-headline text-title-lg text-light-on-surface" data-design-text-token="title-lg">Campus Drives</h2>
+              </div>
+              <a href="#campus-drives" class="font-label text-label-sm text-light-primary-container whitespace-nowrap" data-design-text-token="label-sm">Calendar →</a>
+            </div>
+
+            <div class="flex flex-col gap-gutter-md">
+              <div class="flex items-center justify-between gap-2">
+                <div class="flex items-center gap-2.5">
+                  <span class="w-2.5 h-2.5 rounded-full bg-light-primary-container shrink-0"></span>
+                  <div>
+                    <span class="block font-title text-title-md text-light-on-surface" data-design-text-token="title-md">IIT Delhi</span>
+                    <span class="block font-body text-label-sm text-light-on-surface-variant" data-design-text-token="label-sm">Software Engineer · Apr 28</span>
+                  </div>
+                </div>
+                <span class="px-2 py-0.5 rounded-full bg-success-container text-on-success-container font-label text-label-sm shrink-0" data-design-text-token="label-sm">Registered</span>
+              </div>
+
+              <div class="flex items-center justify-between gap-2">
+                <div class="flex items-center gap-2.5">
+                  <span class="w-2.5 h-2.5 rounded-full bg-pipeline-indigo shrink-0"></span>
+                  <div>
+                    <span class="block font-title text-title-md text-light-on-surface" data-design-text-token="title-md">BITS Pilani</span>
+                    <span class="block font-body text-label-sm text-light-on-surface-variant" data-design-text-token="label-sm">Data Analyst · May 02</span>
+                  </div>
+                </div>
+                <span class="px-2 py-0.5 rounded-full bg-light-on-primary-container text-light-primary-container font-label text-label-sm shrink-0" data-design-text-token="label-sm">Scheduled</span>
+              </div>
+
+              <div class="flex items-center justify-between gap-2">
+                <div class="flex items-center gap-2.5">
+                  <span class="w-2.5 h-2.5 rounded-full bg-ai-accent shrink-0"></span>
+                  <div>
+                    <span class="block font-title text-title-md text-light-on-surface" data-design-text-token="title-md">NIT Trichy</span>
+                    <span class="block font-body text-label-sm text-light-on-surface-variant" data-design-text-token="label-sm">SDE Intern · May 07</span>
+                  </div>
+                </div>
+                <span class="px-2 py-0.5 rounded-full bg-ai-container text-on-ai-container font-label text-label-sm shrink-0" data-design-text-token="label-sm">Upcoming</span>
+              </div>
+            </div>
+          </article>
+
+          <!-- AI Recruitment Insights (Advisory / Suggested) -->
+          <article class="xl:col-span-4 h-full bg-light-surface-container-lowest border border-light-outline-variant rounded-md p-gutter-lg shadow-sm flex flex-col gap-gutter-md">
+            <div class="flex items-center justify-between gap-gutter-sm">
+              <div class="flex items-center gap-gutter-xs">
+                <span class="material-symbols-outlined text-[20px] text-ai-accent" aria-hidden="true">auto_awesome</span>
+                <h2 class="font-headline text-title-lg text-light-on-surface" data-design-text-token="title-lg">AI Recruitment Insights</h2>
+              </div>
+              <span class="px-2 py-0.5 rounded-full bg-ai-container text-on-ai-container font-label text-label-sm" data-design-text-token="label-sm">Suggested</span>
+            </div>
+
+            <div class="flex flex-col divide-y divide-light-outline-variant">
+              <!-- Row 1 -->
+              <div class="py-2.5 flex items-center justify-between gap-gutter-sm">
+                <div class="flex items-center gap-2.5 min-w-0">
+                  <span class="w-8 h-8 rounded bg-light-on-primary-container text-light-primary-container flex items-center justify-center shrink-0"><span class="material-symbols-outlined text-[18px]" aria-hidden="true">trending_up</span></span>
+                  <div class="min-w-0">
+                    <span class="block font-title text-title-md text-light-on-surface" data-design-text-token="title-md">Emerging Skill Trend</span>
+                    <span class="block font-body text-label-sm text-light-on-surface-variant" data-design-text-token="label-sm">Docker &amp; K8s demand +40% (30d window)</span>
+                  </div>
+                </div>
+                <svg class="w-14 h-7 shrink-0" viewBox="0 0 56 28" fill="none" aria-hidden="true">
+                  <path d="M2 24 L16 18 L30 20 L44 10 L54 4" stroke="#1D4ED8" stroke-width="2" stroke-linecap="round"></path>
+                </svg>
+              </div>
+
+              <!-- Row 2 -->
+              <div class="py-2.5 flex items-center justify-between gap-gutter-sm">
+                <div class="flex items-center gap-2.5 min-w-0">
+                  <span class="w-8 h-8 rounded bg-success-container text-success flex items-center justify-center shrink-0"><span class="material-symbols-outlined text-[18px]" aria-hidden="true">verified</span></span>
+                  <div class="min-w-0">
+                    <span class="block font-title text-title-md text-light-on-surface" data-design-text-token="title-md">Top Candidate Match</span>
+                    <span class="block font-body text-label-sm text-light-on-surface-variant" data-design-text-token="label-sm">Arjun Mehta · 5/5 req · 5 verified projects</span>
+                  </div>
+                </div>
+                <div class="w-8 h-8 rounded-full bg-light-on-primary-container text-light-primary-container flex items-center justify-center font-label text-label-sm shrink-0" data-design-text-token="label-sm">AM</div>
+              </div>
+
+              <!-- Row 3 -->
+              <div class="py-2.5 flex items-center justify-between gap-gutter-sm">
+                <div class="flex items-center gap-2.5 min-w-0">
+                  <span class="w-8 h-8 rounded bg-warning-container text-warning flex items-center justify-center shrink-0"><span class="material-symbols-outlined text-[18px]" aria-hidden="true">warning</span></span>
+                  <div class="min-w-0">
+                    <span class="block font-title text-title-md text-light-on-surface" data-design-text-token="title-md">Pipeline Alert</span>
+                    <span class="block font-body text-label-sm text-light-on-surface-variant" data-design-text-token="label-sm">28 candidates awaiting review</span>
+                  </div>
+                </div>
+                <button type="button" class="px-2.5 py-1 rounded bg-light-surface border border-light-outline-variant font-label text-label-sm text-light-on-surface shrink-0"><span data-design-text-token="label-sm">Review</span></button>
+              </div>
+            </div>
+          </article>
+        </section>
+
+      </main>
+    </div>
+  </div>
+
+
+</body></html>

@@ -173,4 +173,52 @@ export const companyApi = {
     ),
   markAllNotificationsRead: () =>
     apiFetch<{ updated: number }>("/company/notifications/read-all", { method: "POST" }),
+
+  // Stage 6 Recruitment Pipeline
+  listRecruitmentApplications: () =>
+    apiFetch<Array<Record<string, unknown>>>("/recruitment/company/applications"),
+  submitShortlistToDrive: (shortlistId: string, driveId: string) =>
+    apiFetch<Record<string, unknown>>(`/recruitment/company/shortlists/${shortlistId}/submit`, {
+      method: "POST",
+      body: JSON.stringify({ drive_id: driveId }),
+    }),
+  scheduleInterview: (
+    appId: string,
+    payload: { interviewer_name: string; scheduled_at: string; meeting_link?: string; round_id?: string }
+  ) =>
+    apiFetch<Record<string, unknown>>(`/recruitment/applications/${appId}/interviews`, {
+      method: "POST",
+      body: JSON.stringify(payload),
+    }),
+  recordInterviewDecision: (
+    slotId: string,
+    payload: { decision: "selected" | "rejected" | "next_round"; feedback_summary?: string }
+  ) =>
+    apiFetch<Record<string, unknown>>(`/recruitment/interviews/${slotId}/decision`, {
+      method: "POST",
+      body: JSON.stringify(payload),
+    }),
+  createOffer: (
+    appId: string,
+    payload: { role_title: string; ctc_lpa?: number; joining_date?: string }
+  ) =>
+    apiFetch<Record<string, unknown>>(`/recruitment/applications/${appId}/offers`, {
+      method: "POST",
+      body: JSON.stringify(payload),
+    }),
+  listOffers: () => apiFetch<Array<Record<string, unknown>>>("/recruitment/company/offers"),
+
+  // Stage 7 AI Agents
+  analyzeJobDescription: (job_description: string) =>
+    apiFetch<Record<string, unknown>>("/ai/company/jd-analyze", {
+      method: "POST",
+      body: JSON.stringify({ job_description }),
+    }),
+  explainCandidates: (job_id: string) =>
+    apiFetch<Record<string, unknown>>("/ai/company/candidate-explanation", {
+      method: "POST",
+      body: JSON.stringify({ job_id }),
+    }),
+  listAiRuns: () => apiFetch<Array<Record<string, unknown>>>("/ai/runs"),
+  evaluateAiSuite: () => apiFetch<Record<string, unknown>>("/ai/evaluate", { method: "POST" }),
 };

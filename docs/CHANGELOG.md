@@ -9,6 +9,14 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 ## [Unreleased]
 
 ### Added
+- **Stage 6 End-to-End Recruitment Pipeline**:
+  - Added `DriveRound`, `InterviewSlot`, `RecruitmentOffer`, and `PlatformNotification` (`backend/app/models/stage6_recruitment.py`, migration `364c99655e45_stage6_recruitment_pipeline.py`).
+  - Implemented `stage6_recruitment_service.py` and `/api/v1/recruitment/*` endpoints enforcing College TPO gates on both student applications and company-proposed offers, interview scheduling/decisions, shortlist-to-drive submission, and student offer response.
+  - Enabled `/company/pipeline` and `/company/offers` in `nav-config.ts` and wired Student (`/student/drives`) and College (`/college/drives`) recruitment gates.
+- **Stage 7 AI Agent Orchestration & Evaluation**:
+  - Implemented `ai_agent_orchestrator.py` and `/api/v1/ai/*` endpoints (Gemini 2.0 Flash JSON mode with deterministic fallback, `sanitize_untrusted_text` prompt-injection defense, `AgentRun` audit persistence, and `/api/v1/ai/evaluate`).
+  - Enabled `/company/insights` with JD Skill Extractor, Candidate Match Explanation, Safety Eval Suite runner, and recorded AI runs ledger.
+  - Added `backend/tests/test_stage6_7_pipeline_ai.py`.
 - **Stage 5 Company Platform & Design System v2 ("Proof weight")**:
   - **Design System v2 (`DESIGN_BRIEF_V2.md`, `MIGRATION_V2.md`, `CRITIQUE_LOG.md`, `tokens.v2.css`, `components/v2/*`)**: Marked `DESIGN_SYSTEM_GUIDELINES.md` as `LEGACY (Stages 1-4 UI)`. Implemented `--v2-*` Chalk/Sheet/Ink/Viridian/Ochre/Stamp/Fog tokens, `CoverageStrip`/`ProofGlyph`, `EvidenceDrawer`, `WorkbenchShell`, and v2 primitives (`V2Button`, `V2Tag`, `V2Banner`, `V2Skeleton`, `V2EmptyState`, `V2Input`, `V2Select`).
   - **Backend (`f37cff8026bb_stage5_company_platform`)**: Extended `Company` and added `CompanyInvitation`, `JobVersion`, `JobCollege`, `Shortlist`, `ShortlistEntry`, `CompanyNotification`, and `SavedDiscoverFilter` (`stage5_company.py`, `stage5_company_service.py`, `api/v1/stage5_company.py`). Added RBAC permissions in `rbac.py` and dev seed script `backend/scripts/seed_dev.py`.

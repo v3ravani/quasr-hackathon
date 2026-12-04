@@ -155,4 +155,35 @@ export const collegeApi = {
     }),
 
   listAuditLogs: () => apiFetch<Array<Record<string, unknown>>>("/audit/logs"),
+
+  // Stage 6 Recruitment Pipeline
+  listRecruitmentApplications: () =>
+    apiFetch<Array<Record<string, unknown>>>("/recruitment/college/applications"),
+  reviewRecruitmentApplication: (appId: string, decision: "approve" | "hold", notes?: string) =>
+    apiFetch<Record<string, unknown>>(`/recruitment/applications/${appId}/tpo-review`, {
+      method: "POST",
+      body: JSON.stringify({ decision, notes }),
+    }),
+  createDriveRound: (
+    driveId: string,
+    payload: { round_no: number; title: string; round_type?: string; location?: string }
+  ) =>
+    apiFetch<Record<string, unknown>>(`/recruitment/drives/${driveId}/rounds`, {
+      method: "POST",
+      body: JSON.stringify(payload),
+    }),
+  listRecruitmentOffers: () =>
+    apiFetch<Array<Record<string, unknown>>>("/recruitment/college/offers"),
+  approveRecruitmentOffer: (offerId: string, approve: boolean) =>
+    apiFetch<Record<string, unknown>>(`/recruitment/offers/${offerId}/approve`, {
+      method: "POST",
+      body: JSON.stringify({ approve }),
+    }),
+
+  // Stage 7 AI Agents
+  runIndustryGapAi: () =>
+    apiFetch<Record<string, unknown>>("/ai/college/industry-gap", { method: "POST" }),
+  runPredictiveAnalyticsAi: () =>
+    apiFetch<Record<string, unknown>>("/ai/college/predictive-analytics", { method: "POST" }),
+  listAiRuns: () => apiFetch<Array<Record<string, unknown>>>("/ai/runs"),
 };

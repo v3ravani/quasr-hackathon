@@ -175,4 +175,22 @@ export const studentApi = {
       method: "POST",
       body: JSON.stringify({ reason, confirm_export_checked: true }),
     }),
+
+  // Stage 6 Recruitment Pipeline
+  applyToRecruitmentDrive: (driveId: string) =>
+    apiFetch<Record<string, unknown>>(`/recruitment/drives/${driveId}/apply`, { method: "POST" }),
+  listRecruitmentApplications: () =>
+    apiFetch<Array<Record<string, unknown>>>("/recruitment/student/applications"),
+  respondToOffer: (offerId: string, response: "accepted" | "declined" | "joined") =>
+    apiFetch<Record<string, unknown>>(`/recruitment/offers/${offerId}/respond`, {
+      method: "POST",
+      body: JSON.stringify({ response }),
+    }),
+
+  // Stage 7 AI Agents
+  runSkillGapAi: () =>
+    apiFetch<Record<string, unknown>>("/ai/student/skill-gap", { method: "POST" }),
+  runAssessmentFeedbackAi: () =>
+    apiFetch<Record<string, unknown>>("/ai/student/assessment-feedback", { method: "POST" }),
+  listAiRuns: () => apiFetch<Array<Record<string, unknown>>>("/ai/runs"),
 };

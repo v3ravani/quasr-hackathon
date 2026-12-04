@@ -50,6 +50,12 @@ from app.models.stage5_company import (
     Shortlist,
     ShortlistEntry,
 )
+from app.models.stage6_recruitment import (
+    DriveRound,
+    InterviewSlot,
+    PlatformNotification,
+    RecruitmentOffer,
+)
 from app.models.integrations import ImportedRecord, PlatformAccount, SyncLog
 from app.models.learning import (
     Assessment,
@@ -116,6 +122,7 @@ __all__ = [
     "DriveAllocationProposal",
     "DriveBlueprint",
     "DriveEligibilityRule",
+    "DriveRound",
     "EligibilityAppeal",
     "EligibilityResultRecord",
     "EligibilityRuleSet",
@@ -132,6 +139,7 @@ __all__ = [
     "IndustryJobDescription",
     "InterventionParticipant",
     "JdSkillMention",
+    "InterviewSlot",
     "Job",
     "JobCollege",
     "JobEligibility",
@@ -146,10 +154,12 @@ __all__ = [
     "PlacementDrive",
     "PlacementPrediction",
     "PlatformAccount",
+    "PlatformNotification",
     "ProfessionalLink",
     "Program",
     "Project",
     "Recommendation",
+    "RecruitmentOffer",
     "ReportSnapshot",
     "ResumeConfiguration",
     "ResumeVersion",

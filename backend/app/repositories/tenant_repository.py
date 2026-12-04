@@ -260,3 +260,15 @@ def enable_tenant_query_guard(session_cls: type[Session] | Any) -> None:
                     "must filter by college_id/organization_id or pass allow_unscoped=True."
                 )
         _GUARD_REGISTERED = True
+
+
+def require_student_profile(db: Session, context: AuthenticatedContext) -> StudentProfile:
+    """Resolve and return the StudentProfile for the authenticated student user."""
+    student = db.scalar(select(StudentProfile).where(StudentProfile.user_id == context.user.id))
+    if student is None:
+        raise AppException(
+            message="Student profile not found",
+            code="STUDENT_PROFILE_NOT_FOUND",
+            status_code=404,
+        )
+    return student

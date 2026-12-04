@@ -13,6 +13,7 @@ import { studentApi } from "@/services/student-api";
 export default function StudentDrivesPage() {
   const [drives, setDrives] = React.useState<Array<Record<string, unknown>>>([]);
   const [applications, setApplications] = React.useState<Array<Record<string, unknown>>>([]);
+  const [recruitmentApps, setRecruitmentApps] = React.useState<Array<Record<string, unknown>>>([]);
   const [appealTexts, setAppealTexts] = React.useState<Record<string, string>>({});
   const [loading, setLoading] = React.useState(true);
   const [error, setError] = React.useState<string | null>(null);
@@ -22,9 +23,14 @@ export default function StudentDrivesPage() {
     setLoading(true);
     setError(null);
     try {
-      const [d, a] = await Promise.all([studentApi.listDrives(), studentApi.listApplications()]);
+      const [d, a, r] = await Promise.all([
+        studentApi.listDrives(),
+        studentApi.listApplications(),
+        studentApi.listRecruitmentApplications().catch(() => ({ data: [] })),
+      ]);
       setDrives(d.data);
       setApplications(a.data);
+      setRecruitmentApps(r.data || []);
     } catch (err) {
       setError(err instanceof Error ? err.message : "Failed to load placement drives");
     } finally {
@@ -62,6 +68,18 @@ export default function StudentDrivesPage() {
       await loadAll();
     } catch (err) {
       setError(err instanceof Error ? err.message : "Unable to submit appeal");
+    }
+  };
+
+  const handleOfferResponse = async (offerId: string, response: "accepted" | "declined") => {
+    setMessage(null);
+    setError(null);
+    try {
+      await studentApi.respondToOffer(offerId, response);
+      setMessage(`Offer ${response}.`);
+      await loadAll();
+    } catch (err) {
+      setError(err instanceof Error ? err.message : "Unable to respond to offer");
     }
   };
 
@@ -155,6 +173,54 @@ export default function StudentDrivesPage() {
                 <CardTitle>My Applications ({applications.length})</CardTitle>
               </CardHeader>
               <CardContent>
+                {recruitmentApps.length > 0 ? (
+                  <div className="mb-4 space-y-2 text-xs">
+                    {recruitmentApps.map((ra) => {
+                      const offer = ra.offer as Record<string, unknown> | null | undefined;
+                      const interviews = (ra.interviews as Array<Record<string, unknown>>) || [];
+                      return (
+                        <div key={String(ra.id)} className="rounded border border-border p-3 space-y-2">
+                          <div className="flex items-center justify-between">
+                            <span className="font-semibold">{String(ra.drive_title || ra.drive_id)}</span>
+                            <Badge variant="info">{String(ra.status)}</Badge>
+                          </div>
+                          {interviews.map((iv) => (
+                            <div key={String(iv.id)} className="text-[11px] text-muted">
+                              Interview with {String(iv.interviewer_name)} •{" "}
+                              {new Date(String(iv.scheduled_at)).toLocaleString()} ({String(iv.decision || iv.status)})
+                            </div>
+                          ))}
+                          {offer ? (
+                            <div className="flex flex-wrap items-center justify-between gap-2 rounded bg-emerald-50 p-2 text-emerald-900">
+                              <span>
+                                Offer: <strong>{String(offer.role_title)}</strong>{" "}
+                                {offer.ctc_lpa != null ? `(${String(offer.ctc_lpa)} LPA)` : ""} —{" "}
+                                <strong>{String(offer.status)}</strong>
+                              </span>
+                              {offer.status === "issued" ? (
+                                <div className="flex gap-2">
+                                  <Button
+                                    size="sm"
+                                    onClick={() => void handleOfferResponse(String(offer.id), "accepted")}
+                                  >
+                                    Accept Offer
+                                  </Button>
+                                  <Button
+                                    size="sm"
+                                    variant="secondary"
+                                    onClick={() => void handleOfferResponse(String(offer.id), "declined")}
+                                  >
+                                    Decline
+                                  </Button>
+                                </div>
+                              ) : null}
+                            </div>
+                          ) : null}
+                        </div>
+                      );
+                    })}
+                  </div>
+                ) : null}
                 {applications.length === 0 ? (
                   <EmptyState title="No applications submitted" description="Eligible drives you apply to will appear here." />
                 ) : (
